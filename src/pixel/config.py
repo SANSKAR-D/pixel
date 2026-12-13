@@ -1,0 +1,48 @@
+"""Typed configuration loader backed by Pydantic and YAML."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "default.yaml"
+
+
+class AppConfig(BaseModel):
+    name: str = "pixel"
+    host: str = "127.0.0.1"
+
+
+class AgentConfig(BaseModel):
+    name: str = "root_agent"
+    model: str = "gemini-3.1-flash-lite"
+
+
+class TelemetryConfig(BaseModel):
+    traces_dir: str = "traces"
+
+
+class PathsConfig(BaseModel):
+    allowed_roots: list[str] = Field(default_factory=lambda: ["."])
+
+
+class PixelConfig(BaseModel):
+    app: AppConfig = Field(default_factory=AppConfig)
+    agent: AgentConfig = Field(default_factory=AgentConfig)
+    telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
+    paths: PathsConfig = Field(default_factory=PathsConfig)
+
+
+def load_config(path: str | Path | None = None) -> PixelConfig:
+    """Load and validate Pixel configuration from a YAML file."""
+    target = Path(path) if path is not None else DEFAULT_CONFIG_PATH
+    if not target.is_file():
+        raise FileNotFoundError(f"Config file not found: {target}")
+    raw = yaml.safe_load(target.read_text(encoding="utf-8"))
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"Expected YAML mapping in {target}, got {type(raw).__name__}")
+    return PixelConfig.model_validate(raw)

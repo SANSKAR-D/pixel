@@ -1,0 +1,14 @@
+app:
+  name: pixel
+  host: 127.0.0.1
+
+agent:
+  name: root_agent
+  model: gemini-3.1-flash-lite
+
+telemetry:
+  traces_dir: traces
+
+paths:
+  allowed_roots:
+    - "."

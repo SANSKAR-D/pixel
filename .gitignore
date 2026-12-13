@@ -1,0 +1,60 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# personal / sensitive data
+evals/audio/
+speaker/
+*.npy
+.pixel/
+inbox/
+
+# local state and traces
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+logs/
+traces/*.jsonl
+evals/reports/raw/
+
+# models and downloads
+models/
+*.onnx
+*.gguf
+*.bin
+*.pt
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# node / electron
+node_modules/
+clients/web/dist/
+desktop/out/
+desktop/release/
+
+# opencode / agent worktrees
+.opencode/
+worktrees/
+.adk/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
