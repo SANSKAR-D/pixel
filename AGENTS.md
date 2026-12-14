@@ -49,6 +49,7 @@ Run tests and lint before saying a task is done.
 - Every agent/tool call emits a trace span (stage, latency, tokens).
 - Errors return structured results the agent can act on; don't swallow exceptions.
 - Prefer small, reviewable diffs. Don't refactor unrelated code.
+- **Dependencies:** Whenever code uses a new package or optional extra (e.g. `google-adk[mcp]`), immediately add it to `pyproject.toml` and run `uv sync` so `.venv` and `uv.lock` stay in sync.
 
 ## Workflow
 1. Read the task ID in `docs/tasks.md` and the relevant section of `docs/architecture.md`.

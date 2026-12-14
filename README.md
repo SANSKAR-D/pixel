@@ -26,10 +26,10 @@ pixel/
   src/pixel/
     config.py              # Pydantic config loader (load_config, PixelConfig)
     gateway/               # FastAPI, WebSockets, auth, proxy
-    agents/                # Orchestrator and specialist subagents (hello-world agent.py)
-    tools/                 # Filesystem, inbox, and memory tools
+    agents/                # Orchestrator (orchestrator.py, agent.py) and subagents (research.py)
+    tools/                 # Sandboxed filesystem (fs.py), inbox, and memory tools
     coding/                # CodingBackend interface, opencode backend, git worktrees
-    mcp/                   # MCP server configs and toolset loaders
+    mcp/                   # MCP server configs and toolset loader (loader.py)
     policy/                # Risk tiers, guardrail callbacks, path sandbox
     hitl/                  # Human-in-the-loop approval manager
     memory/                # Markdown memory service, indexer, file watcher

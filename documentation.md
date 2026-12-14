@@ -67,7 +67,7 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 - `config/default.yaml` — Default runtime configuration (`app`, `agent`, `telemetry`, `paths`)
 - `src/pixel/config.py` — Typed Pydantic config loader (`PixelConfig`, `load_config`)
 - `src/pixel/gateway/` — FastAPI gateway, WebSockets, auth, reverse proxy
-- `src/pixel/agents/` — Orchestrator and specialist subagents (currently hello-world `LlmAgent` in `agent.py`, runnable via `adk run src/pixel/agents` and `adk web src/pixel/agents`)
+- `src/pixel/agents/` — Orchestrator (`orchestrator.py`, `agent.py` ADK entrypoint) and specialist subagents (runnable via `adk run src/pixel/agents` and `adk web src/pixel/agents`)
 - `src/pixel/tools/` — Filesystem, inbox, and memory tools
 - `src/pixel/coding/` — `CodingBackend` interface, `OpenCodeBackend`, git worktree manager, events
 - `src/pixel/mcp/` — MCP server configurations and loaders

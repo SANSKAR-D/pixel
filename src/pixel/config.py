@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -28,11 +29,24 @@ class PathsConfig(BaseModel):
     allowed_roots: list[str] = Field(default_factory=lambda: ["."])
 
 
+class McpServerConfig(BaseModel):
+    transport: Literal["stdio", "sse", "streamable_http"]
+    enabled: bool = True
+    command: str | None = None
+    args: list[str] = Field(default_factory=list)
+    env: dict[str, str] = Field(default_factory=dict)
+    url: str | None = None
+    headers: dict[str, str] = Field(default_factory=dict)
+    timeout: float = 5.0
+    tool_filter: list[str] | None = None
+
+
 class PixelConfig(BaseModel):
     app: AppConfig = Field(default_factory=AppConfig)
     agent: AgentConfig = Field(default_factory=AgentConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
+    mcp: dict[str, McpServerConfig] = Field(default_factory=dict)
 
 
 def load_config(path: str | Path | None = None) -> PixelConfig:

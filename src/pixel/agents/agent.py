@@ -1,8 +1,8 @@
-from google.adk.agents.llm_agent import Agent
+"""ADK entrypoint exposing `root_agent`."""
 
-root_agent = Agent(
-    model="gemini-3.1-flash-lite",
-    name="root_agent",
-    description="A helpful assistant for user questions.",
-    instruction="Answer user questions to the best of your knowledge",
-)
+from pixel.agents.orchestrator import create_orchestrator
+from pixel.agents.research import create_research_tool
+from pixel.config import load_config
+
+_config = load_config()
+root_agent = create_orchestrator(config=_config, tools=[create_research_tool(config=_config)])

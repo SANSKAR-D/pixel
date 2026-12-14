@@ -1,0 +1,5 @@
+{"id": "route-01", "prompt": "What is 17 * 24?", "expected_tool": null}
+{"id": "route-02", "prompt": "Hello Pixel, how are you today?", "expected_tool": null}
+{"id": "route-03", "prompt": "Search the web for the latest Python 3.13 release notes.", "expected_tool": "research_agent"}
+{"id": "route-04", "prompt": "What is the current weather in Tokyo right now?", "expected_tool": "research_agent"}
+{"id": "route-05", "prompt": "Find recent news about Google ADK releases and cite sources.", "expected_tool": "research_agent"}

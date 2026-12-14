@@ -16,12 +16,12 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] **Gate 0:** hello agent works, trace written, CI green
 
 ## Phase 1 — Text orchestrator core
-- [ ] P1-01 (M) Orchestrator root agent skeleton
-- [ ] P1-02 (M) `research_agent` stub (web search tool) wrapped as `AgentTool`
-- [ ] P1-03 (M) Orchestrator delegation prompt + routing test (5 cases)
-- [ ] P1-04 (M) `fs_read`, `fs_search` tools with allowed-roots config
-- [ ] P1-05 (M) `fs_patch` tool (unified diff apply, backup) for small direct edits
-- [ ] P1-06 (M) MCP toolset loader from config (one simple server)
+- [x] P1-01 (M) Orchestrator root agent skeleton
+- [x] P1-02 (M) `research_agent` stub (web search tool) wrapped as `AgentTool`
+- [x] P1-03 (M) Orchestrator delegation prompt + routing test (5 cases)
+- [x] P1-04 (M) `fs_read`, `fs_search` tools with allowed-roots config
+- [x] P1-05 (M) `fs_patch` tool (unified diff apply, backup) for small direct edits
+- [x] P1-06 (M) MCP toolset loader from config (one simple server)
 - [ ] P1-07 (M) Skill loader: list + load-on-demand; sample skill
 - [ ] P1-08 (S) Install opencode; configure provider/model; run `opencode run` once on a toy repo
 - [ ] P1-09 (M) Spike (1 day): `opencode run --format json` vs `opencode serve` API — which streams complete events? Write ADR
