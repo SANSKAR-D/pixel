@@ -22,13 +22,13 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] P1-04 (M) `fs_read`, `fs_search` tools with allowed-roots config
 - [x] P1-05 (M) `fs_patch` tool (unified diff apply, backup) for small direct edits
 - [x] P1-06 (M) MCP toolset loader from config (one simple server)
-- [ ] P1-07 (M) Skill loader: list + load-on-demand; sample skill
-- [ ] P1-08 (S) Install opencode; configure provider/model; run `opencode run` once on a toy repo
-- [ ] P1-09 (M) Spike (1 day): `opencode run --format json` vs `opencode serve` API — which streams complete events? Write ADR
-- [ ] P1-10 (M) Define `CodingBackend` interface + `CodingEvent` types (`backend.py`, `events.py`)
-- [ ] P1-11 (L) `OpenCodeBackend`: start `opencode serve` on loopback with password, create session, send prompt, stream events, cancel, cleanup
+- [x] P1-07 (M) Skill loader: list + load-on-demand; sample skill
+- [x] P1-08 (S) Install opencode; configure provider/model; run `opencode run` once on a toy repo
+- [x] P1-09 (M) Spike (1 day): `opencode run --format json` vs `opencode serve` API — which streams complete events? Write ADR
+- [x] P1-10 (M) Define `CodingBackend` interface + `CodingEvent` types (`backend.py`, `events.py`)
+- [ ] P1-11 (L) `OpenCodeBackend`: start `opencode serve` on loopback with password, create session, send prompt, stream events, cancel, cleanup (test full `/event` SSE stream: `message.part.updated`, `session.diff`, `session.idle`)
 - [ ] P1-12 (L) `workspace.py`: git worktree + branch per task inside allowed roots; `diff`, `apply` (merge), `revert` (delete worktree)
-- [ ] P1-13 (M) Map opencode permission requests → Pixel approval (or restrictive opencode permission config); never use permission-skipping flags
+- [ ] P1-13 (M) Map opencode permission requests → Pixel approval (or restrictive opencode permission config); never use permission-skipping flags (test capturing & replying to `permission.asked` SSE events)
 - [ ] P1-14 (M) `coder_agent` + `code_task_start/status/send/diff/apply/revert/cancel` tools; `apply` marked T2
 - [ ] P1-15 (M) Pixel-run verification: detect/test command from config or `AGENTS.md`, run tests/lint in worktree, attach results to diff
 - [ ] P1-16 (L) Gateway v0: FastAPI `WS /ws/session` + minimal chat web UI

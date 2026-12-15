@@ -21,7 +21,9 @@ ORCHESTRATOR_INSTRUCTION = (
     "general reasoning, or well-known static facts.\n"
     "2. Delegate to `research_agent` when the user asks for current events, "
     "live or recent information, web lookups, or facts that need sources.\n"
-    "3. Only call tools that are available in this session, summarize tool results "
+    "3. When a request may match a reusable workflow or skill, call `skill_list` "
+    "and then `skill_load` for the matching skill before answering.\n"
+    "4. Only call tools that are available in this session, summarize tool results "
     "concisely, and never invent tool outputs."
 )
 

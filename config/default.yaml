@@ -12,6 +12,8 @@ telemetry:
 paths:
   allowed_roots:
     - "."
+  skills_dirs:
+    - "skills"
 
 mcp:
   tavily:

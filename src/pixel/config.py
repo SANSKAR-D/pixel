@@ -27,6 +27,7 @@ class TelemetryConfig(BaseModel):
 
 class PathsConfig(BaseModel):
     allowed_roots: list[str] = Field(default_factory=lambda: ["."])
+    skills_dirs: list[str] = Field(default_factory=lambda: ["skills"])
 
 
 class McpServerConfig(BaseModel):
