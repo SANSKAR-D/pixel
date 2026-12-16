@@ -30,6 +30,12 @@ class PathsConfig(BaseModel):
     skills_dirs: list[str] = Field(default_factory=lambda: ["skills"])
 
 
+class VerificationConfig(BaseModel):
+    test_command: str | None = None
+    lint_command: str | None = None
+    timeout_seconds: float = 60.0
+
+
 class McpServerConfig(BaseModel):
     transport: Literal["stdio", "sse", "streamable_http"]
     enabled: bool = True
@@ -47,6 +53,7 @@ class PixelConfig(BaseModel):
     agent: AgentConfig = Field(default_factory=AgentConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
+    verification: VerificationConfig = Field(default_factory=VerificationConfig)
     mcp: dict[str, McpServerConfig] = Field(default_factory=dict)
 
 

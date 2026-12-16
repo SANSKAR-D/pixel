@@ -1,0 +1,431 @@
+{
+  "suite": "routing_and_json",
+  "total_cases": 50,
+  "routed_ok": 50,
+  "routing_accuracy": 1.0,
+  "total_tool_calls": 35,
+  "valid_tool_calls": 35,
+  "tool_json_validity": 1.0,
+  "results": [
+    {
+      "id": "core-01",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-02",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-03",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-04",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-05",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-06",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-07",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-08",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-09",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-10",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-11",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-12",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-13",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-14",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-15",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-16",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-17",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-18",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-19",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-20",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-21",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-22",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-23",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-24",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-25",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-26",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-27",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-28",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-29",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-30",
+      "expected_tool": "research_agent",
+      "called_tools": [
+        "research_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-31",
+      "expected_tool": "skill_list",
+      "called_tools": [
+        "skill_list"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-32",
+      "expected_tool": "skill_list",
+      "called_tools": [
+        "skill_list"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-33",
+      "expected_tool": "skill_load",
+      "called_tools": [
+        "skill_load"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-34",
+      "expected_tool": "skill_load",
+      "called_tools": [
+        "skill_load"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-35",
+      "expected_tool": "skill_list",
+      "called_tools": [
+        "skill_list"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-36",
+      "expected_tool": "skill_list",
+      "called_tools": [
+        "skill_list"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-37",
+      "expected_tool": "skill_load",
+      "called_tools": [
+        "skill_load"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-38",
+      "expected_tool": "skill_list",
+      "called_tools": [
+        "skill_list"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-39",
+      "expected_tool": "skill_load",
+      "called_tools": [
+        "skill_load"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-40",
+      "expected_tool": "skill_list",
+      "called_tools": [
+        "skill_list"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-41",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-42",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-43",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-44",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-45",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-46",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-47",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-48",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-49",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    },
+    {
+      "id": "core-50",
+      "expected_tool": "coder_agent",
+      "called_tools": [
+        "coder_agent"
+      ],
+      "routing_ok": true,
+      "json_valid": true
+    }
+  ]
+}

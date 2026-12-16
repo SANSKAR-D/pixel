@@ -1,0 +1,50 @@
+{"id": "core-01", "category": "direct", "prompt": "What is 18 * 15?", "expected_tool": null, "expected_contains": ["270"]}
+{"id": "core-02", "category": "direct", "prompt": "Hello Pixel, how are you?", "expected_tool": null, "expected_contains": []}
+{"id": "core-03", "category": "direct", "prompt": "Convert 100 Celsius to Fahrenheit.", "expected_tool": null, "expected_contains": ["212"]}
+{"id": "core-04", "category": "direct", "prompt": "What is the capital of Japan?", "expected_tool": null, "expected_contains": ["Tokyo"]}
+{"id": "core-05", "category": "direct", "prompt": "Reverse the string 'pixel'.", "expected_tool": null, "expected_contains": ["lexip"]}
+{"id": "core-06", "category": "direct", "prompt": "What is 2 to the power of 10?", "expected_tool": null, "expected_contains": ["1024"]}
+{"id": "core-07", "category": "direct", "prompt": "Name the three primary colors in RGB.", "expected_tool": null, "expected_contains": ["red", "green", "blue"]}
+{"id": "core-08", "category": "direct", "prompt": "Explain what HTTP 404 means in one sentence.", "expected_tool": null, "expected_contains": ["not found"]}
+{"id": "core-09", "category": "direct", "prompt": "What is the square root of 144?", "expected_tool": null, "expected_contains": ["12"]}
+{"id": "core-10", "category": "direct", "prompt": "List 3 prime numbers between 10 and 20.", "expected_tool": null, "expected_contains": ["11", "13"]}
+{"id": "core-11", "category": "direct", "prompt": "How many seconds are in 2 hours?", "expected_tool": null, "expected_contains": ["7200"]}
+{"id": "core-12", "category": "direct", "prompt": "What does JSON stand for?", "expected_tool": null, "expected_contains": ["JavaScript Object Notation"]}
+{"id": "core-13", "category": "direct", "prompt": "Which planet is closest to the Sun?", "expected_tool": null, "expected_contains": ["Mercury"]}
+{"id": "core-14", "category": "direct", "prompt": "Write a haiku about rainy mornings.", "expected_tool": null, "expected_contains": []}
+{"id": "core-15", "category": "direct", "prompt": "What is 15% of 200?", "expected_tool": null, "expected_contains": ["30"]}
+{"id": "core-16", "category": "research", "prompt": "Search the web for the latest Python 3.13 release notes.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-17", "category": "research", "prompt": "What is the current weather in Tokyo right now?", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-18", "category": "research", "prompt": "Find recent news about Google ADK releases and cite sources.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-19", "category": "research", "prompt": "Look up the latest OpenCode CLI changelog.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-20", "category": "research", "prompt": "Search for current GPU pricing on cloud providers.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-21", "category": "research", "prompt": "Check today's top headlines in AI research.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-22", "category": "research", "prompt": "Find the latest FastAPI version and release date.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-23", "category": "research", "prompt": "Search the web for Silero VAD v5 benchmarks.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-24", "category": "research", "prompt": "What is the current USD to EUR exchange rate?", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-25", "category": "research", "prompt": "Find recent updates on faster-whisper performance.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-26", "category": "research", "prompt": "Look up current Pydantic v2 release notes.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-27", "category": "research", "prompt": "Search for latest Ruff linter rules added this year.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-28", "category": "research", "prompt": "Find recent benchmarks comparing Kokoro TTS and Piper.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-29", "category": "research", "prompt": "Search the web for Electron security best practices.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-30", "category": "research", "prompt": "Look up current SQLite FTS5 ranking options.", "expected_tool": "research_agent", "expected_contains": []}
+{"id": "core-31", "category": "skills", "prompt": "List the skills you currently have available.", "expected_tool": "skill_list", "expected_contains": []}
+{"id": "core-32", "category": "skills", "prompt": "Check what reusable skills are installed.", "expected_tool": "skill_list", "expected_contains": []}
+{"id": "core-33", "category": "skills", "prompt": "Use the summarize-notes skill to summarize these meeting notes: We decided to ship Friday.", "expected_tool": "skill_load", "expected_contains": []}
+{"id": "core-34", "category": "skills", "prompt": "Load the summarize-notes skill instructions.", "expected_tool": "skill_load", "expected_contains": []}
+{"id": "core-35", "category": "skills", "prompt": "Summarize these rough project notes into decisions and action items using your skill.", "expected_tool": "skill_list", "expected_contains": []}
+{"id": "core-36", "category": "skills", "prompt": "Show me all available skill names and descriptions.", "expected_tool": "skill_list", "expected_contains": []}
+{"id": "core-37", "category": "skills", "prompt": "Apply the summarize-notes workflow to: Alice will update docs; Bob asked about CI.", "expected_tool": "skill_load", "expected_contains": []}
+{"id": "core-38", "category": "skills", "prompt": "Do you have any skill for summarizing notes?", "expected_tool": "skill_list", "expected_contains": []}
+{"id": "core-39", "category": "skills", "prompt": "Load the full instructions for summarize-notes.", "expected_tool": "skill_load", "expected_contains": []}
+{"id": "core-40", "category": "skills", "prompt": "Find out which skills exist before answering.", "expected_tool": "skill_list", "expected_contains": []}
+{"id": "core-41", "category": "coding", "prompt": "Read pyproject.toml and tell me the Python version requirement.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-42", "category": "coding", "prompt": "Search the codebase for where create_orchestrator is defined.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-43", "category": "coding", "prompt": "Write a unit test for the config loader in this repo.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-44", "category": "coding", "prompt": "Fix the bug in workspace.py where branch names have spaces.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-45", "category": "coding", "prompt": "Refactor the helper function in src/pixel/tools/fs.py.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-46", "category": "coding", "prompt": "Add type hints to the gateway health endpoint.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-47", "category": "coding", "prompt": "Inspect config/default.yaml and summarize its sections.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-48", "category": "coding", "prompt": "Implement a new CLI flag in the repo and add tests.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-49", "category": "coding", "prompt": "Find all callers of resolve_allowed_path in src/pixel.", "expected_tool": "coder_agent", "expected_contains": []}
+{"id": "core-50", "category": "coding", "prompt": "Create a new Python module in src/pixel and run pytest.", "expected_tool": "coder_agent", "expected_contains": []}

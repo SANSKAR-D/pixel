@@ -1,0 +1,131 @@
+{
+  "suite": "coding_suite",
+  "total": 15,
+  "passed": 15,
+  "pass_rate": 1.0,
+  "total_time_s": 195.391,
+  "avg_time_s": 13.026,
+  "total_cost_usd": 0.0,
+  "results": [
+    {
+      "id": "code-01",
+      "passed": true,
+      "elapsed_s": 16.017,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.01s"
+    },
+    {
+      "id": "code-02",
+      "passed": true,
+      "elapsed_s": 9.797,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.01s"
+    },
+    {
+      "id": "code-03",
+      "passed": true,
+      "elapsed_s": 13.275,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-04",
+      "passed": true,
+      "elapsed_s": 19.844,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-05",
+      "passed": true,
+      "elapsed_s": 11.629,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-06",
+      "passed": true,
+      "elapsed_s": 12.855,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-07",
+      "passed": true,
+      "elapsed_s": 11.136,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-08",
+      "passed": true,
+      "elapsed_s": 14.305,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.03s"
+    },
+    {
+      "id": "code-09",
+      "passed": true,
+      "elapsed_s": 9.904,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-10",
+      "passed": true,
+      "elapsed_s": 13.022,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-11",
+      "passed": true,
+      "elapsed_s": 13.597,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-12",
+      "passed": true,
+      "elapsed_s": 11.734,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.03s"
+    },
+    {
+      "id": "code-13",
+      "passed": true,
+      "elapsed_s": 13.491,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-14",
+      "passed": true,
+      "elapsed_s": 12.94,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.02s"
+    },
+    {
+      "id": "code-15",
+      "passed": true,
+      "elapsed_s": 11.845,
+      "cost_usd": 0.0,
+      "returncode": 0,
+      "output": ".                                                                        [100%]\n1 passed in 0.03s"
+    }
+  ]
+}

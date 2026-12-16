@@ -47,6 +47,25 @@ class TaskHandle(BaseModel):
     status: TaskStatus = "running"
 
 
+class VerificationCheck(BaseModel):
+    """Result of a single verification command (test or lint) run in a worktree."""
+
+    kind: Literal["test", "lint"]
+    command: str
+    ok: bool
+    returncode: int
+    output: str = ""
+    truncated: bool = False
+
+
+class VerificationResult(BaseModel):
+    """Aggregated Pixel-run verification outcome attached to a `Diff`."""
+
+    ok: bool
+    checks: list[VerificationCheck] = Field(default_factory=list)
+    summary: str = ""
+
+
 class Diff(BaseModel):
     """Unified diff and summary produced for a coding task."""
 
@@ -56,3 +75,4 @@ class Diff(BaseModel):
     insertions: int = 0
     deletions: int = 0
     truncated: bool = False
+    verification: VerificationResult | None = None

@@ -1,0 +1,109 @@
+{
+  "suite": "core_tasks",
+  "total": 10,
+  "passed": 9,
+  "pass_rate": 0.9,
+  "routing_accuracy": 1.0,
+  "results": [
+    {
+      "id": "core-01",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 9843.63
+    },
+    {
+      "id": "core-02",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 1073.31
+    },
+    {
+      "id": "core-03",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 1361.42
+    },
+    {
+      "id": "core-04",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 1002.28
+    },
+    {
+      "id": "core-05",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 934.29
+    },
+    {
+      "id": "core-06",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 969.19
+    },
+    {
+      "id": "core-07",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 612.99
+    },
+    {
+      "id": "core-08",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": false,
+      "reason": "Missing expected substring: 'not found'",
+      "latency_ms": 11140.43
+    },
+    {
+      "id": "core-09",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 9736.94
+    },
+    {
+      "id": "core-10",
+      "category": "direct",
+      "expected_tool": null,
+      "called_tools": [],
+      "routing_ok": true,
+      "passed": true,
+      "reason": "ok",
+      "latency_ms": 3328.13
+    }
+  ]
+}
