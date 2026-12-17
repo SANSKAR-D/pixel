@@ -9,6 +9,7 @@ from google.adk.tools.agent_tool import AgentTool
 
 from pixel.coding import CodingBackend, OpenCodeBackend
 from pixel.config import PixelConfig, load_config
+from pixel.hitl import ApprovalManager
 from pixel.policy import ApprovalHandler, make_t2_before_tool_callback
 from pixel.tools.coding import create_coding_tools
 from pixel.tools.fs import create_fs_tools
@@ -35,6 +36,7 @@ def create_coder_agent(
     *,
     backend: CodingBackend | None = None,
     approval_handler: ApprovalHandler | None = None,
+    approval_manager: ApprovalManager | None = None,
     include_fs_tools: bool = True,
 ) -> LlmAgent:
     """Build the `coder_agent` LlmAgent with `code_task_*` tools and T2 approval guard."""
@@ -55,7 +57,10 @@ def create_coder_agent(
         description=CODER_DESCRIPTION,
         instruction=CODER_INSTRUCTION,
         tools=tools,
-        before_tool_callback=make_t2_before_tool_callback(approval_handler),
+        before_tool_callback=make_t2_before_tool_callback(
+            approval_handler,
+            approval_manager=approval_manager,
+        ),
     )
 
 
@@ -64,11 +69,13 @@ def create_coder_tool(
     *,
     backend: CodingBackend | None = None,
     approval_handler: ApprovalHandler | None = None,
+    approval_manager: ApprovalManager | None = None,
 ) -> AgentTool:
     """Wrap `coder_agent` as an `AgentTool` for the orchestrator."""
     agent = create_coder_agent(
         config=config,
         backend=backend,
         approval_handler=approval_handler,
+        approval_manager=approval_manager,
     )
     return AgentTool(agent=agent)

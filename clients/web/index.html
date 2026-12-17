@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pixel Chat</title>
   <style>
-    :root { color-scheme: dark; --bg: #0f1117; --card: #171a23; --border: #272b38; --text: #e6e9f2; --muted: #8b93a7; --accent: #5b8cff; }
+    :root { color-scheme: dark; --bg: #0f1117; --card: #171a23; --border: #272b38; --text: #e6e9f2; --muted: #8b93a7; --accent: #5b8cff; --warn: #f59e0b; --danger: #ef4444; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; }
     header { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
@@ -16,9 +16,13 @@
     .user { align-self: flex-end; background: var(--accent); color: #fff; }
     .assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
     .meta { align-self: flex-start; font-size: 12px; color: var(--muted); }
+    .approval { align-self: flex-start; background: var(--card); border: 1px solid var(--warn); border-radius: 10px; padding: 12px; max-width: 90%; display: flex; flex-direction: column; gap: 8px; }
+    .approval-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-deny { background: var(--danger); }
+    .btn-edit { background: #334155; }
     form { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); max-width: 820px; width: 100%; margin: 0 auto; }
     input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 14px; }
-    button { padding: 10px 16px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+    button { padding: 8px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -48,12 +52,59 @@
       log.scrollTop = log.scrollHeight;
     }
 
+    function sendApproval(requestId, reply, card) {
+      ws.send(JSON.stringify({ type: "approval_response", request_id: requestId, reply }));
+      card.querySelectorAll("button, input").forEach((el) => { el.disabled = true; });
+      append("meta", `Approval sent (${requestId}): ${reply}`);
+    }
+
+    function appendApproval(frame) {
+      const card = document.createElement("div");
+      card.className = "approval";
+      const title = document.createElement("div");
+      title.textContent = `Approval required (${frame.tier || "T2"}): ${frame.tool_name} ${JSON.stringify(frame.args || {})}`;
+      const actions = document.createElement("div");
+      actions.className = "approval-actions";
+
+      const approveBtn = document.createElement("button");
+      approveBtn.type = "button";
+      approveBtn.textContent = "Approve";
+      approveBtn.onclick = () => sendApproval(frame.request_id, "approve", card);
+
+      const denyBtn = document.createElement("button");
+      denyBtn.type = "button";
+      denyBtn.className = "btn-deny";
+      denyBtn.textContent = "Deny";
+      denyBtn.onclick = () => sendApproval(frame.request_id, "deny", card);
+
+      const editInput = document.createElement("input");
+      editInput.type = "text";
+      editInput.placeholder = "edit: key=value";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-edit";
+      editBtn.textContent = "Send edit:";
+      editBtn.onclick = () => {
+        const val = editInput.value.trim();
+        if (!val) return;
+        const reply = val.toLowerCase().startsWith("edit:") ? val : `edit: ${val}`;
+        sendApproval(frame.request_id, reply, card);
+      };
+
+      actions.append(approveBtn, denyBtn, editInput, editBtn);
+      card.append(title, actions);
+      log.appendChild(card);
+      log.scrollTop = log.scrollHeight;
+    }
+
     ws.onopen = () => { statusEl.textContent = "Connected"; };
     ws.onclose = () => { statusEl.textContent = "Disconnected"; };
     ws.onmessage = (ev) => {
       const frame = JSON.parse(ev.data);
       if (frame.type === "text") append("msg assistant", frame.text);
       else if (frame.type === "tool_call") append("meta", `Running ${frame.name}...`);
+      else if (frame.type === "approval_request") appendApproval(frame);
       else if (frame.type === "error") append("meta", `Error: ${frame.error}`);
     };
 

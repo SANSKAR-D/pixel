@@ -1,0 +1,88 @@
+{
+  "suite": "memory_edit_by_hand",
+  "total": 10,
+  "passed": 10,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "id": "edit-01",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.161
+    },
+    {
+      "id": "edit-02",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.155
+    },
+    {
+      "id": "edit-03",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.137
+    },
+    {
+      "id": "edit-04",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.149
+    },
+    {
+      "id": "edit-05",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.143
+    },
+    {
+      "id": "edit-06",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.124
+    },
+    {
+      "id": "edit-07",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.119
+    },
+    {
+      "id": "edit-08",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.133
+    },
+    {
+      "id": "edit-09",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.148
+    },
+    {
+      "id": "edit-10",
+      "ok": true,
+      "watched": true,
+      "new_found": true,
+      "old_gone": true,
+      "reindex_s": 0.135
+    }
+  ]
+}

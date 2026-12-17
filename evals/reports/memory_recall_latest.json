@@ -1,0 +1,640 @@
+{
+  "suite": "memory_recall",
+  "facts": 30,
+  "total_queries": 90,
+  "recalled": 86,
+  "recall_rate": 0.9555555555555556,
+  "top_k": 5,
+  "results": [
+    {
+      "id": "mem-01",
+      "paraphrase_index": 1,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Drinks black espresso every morning without sugar."
+    },
+    {
+      "id": "mem-01",
+      "paraphrase_index": 2,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Drinks black espresso every morning without sugar."
+    },
+    {
+      "id": "mem-01",
+      "paraphrase_index": 3,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Drinks black espresso every morning without sugar."
+    },
+    {
+      "id": "mem-02",
+      "paraphrase_index": 1,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Uses Ollama with nomic-embed-text for local embeddings."
+    },
+    {
+      "id": "mem-02",
+      "paraphrase_index": 2,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Uses Neovim with dark mode and Vim keybindings."
+    },
+    {
+      "id": "mem-02",
+      "paraphrase_index": 3,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Uses Neovim with dark mode and Vim keybindings."
+    },
+    {
+      "id": "mem-03",
+      "paraphrase_index": 1,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Prefers Python 3.13 with uv for package management."
+    },
+    {
+      "id": "mem-03",
+      "paraphrase_index": 2,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Prefers Python 3.13 with uv for package management."
+    },
+    {
+      "id": "mem-03",
+      "paraphrase_index": 3,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Mentor at work is named Arjun."
+    },
+    {
+      "id": "mem-04",
+      "paraphrase_index": 1,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-04",
+      "paraphrase_index": 2,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Allergic to peanuts and tree nuts."
+    },
+    {
+      "id": "mem-04",
+      "paraphrase_index": 3,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Allergic to peanuts and tree nuts."
+    },
+    {
+      "id": "mem-05",
+      "paraphrase_index": 1,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Likes concise bullet-point summaries over long paragraphs."
+    },
+    {
+      "id": "mem-05",
+      "paraphrase_index": 2,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Likes concise bullet-point summaries over long paragraphs."
+    },
+    {
+      "id": "mem-05",
+      "paraphrase_index": 3,
+      "topic": "preferences",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-06",
+      "paraphrase_index": 1,
+      "topic": "work",
+      "ok": false,
+      "top_hit": "Mentor at work is named Arjun."
+    },
+    {
+      "id": "mem-06",
+      "paraphrase_index": 2,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Works as a backend software engineer in Bengaluru."
+    },
+    {
+      "id": "mem-06",
+      "paraphrase_index": 3,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-07",
+      "paraphrase_index": 1,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Daily standup meeting starts at 10:00 AM IST."
+    },
+    {
+      "id": "mem-07",
+      "paraphrase_index": 2,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Drinks black espresso every morning without sugar."
+    },
+    {
+      "id": "mem-07",
+      "paraphrase_index": 3,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Daily standup meeting starts at 10:00 AM IST."
+    },
+    {
+      "id": "mem-08",
+      "paraphrase_index": 1,
+      "topic": "work",
+      "ok": false,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-08",
+      "paraphrase_index": 2,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Works as a backend software engineer in Bengaluru."
+    },
+    {
+      "id": "mem-08",
+      "paraphrase_index": 3,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Uses GitHub Actions for continuous integration."
+    },
+    {
+      "id": "mem-09",
+      "paraphrase_index": 1,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Prefers Ruff for Python linting and formatting."
+    },
+    {
+      "id": "mem-09",
+      "paraphrase_index": 2,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Prefers Ruff for Python linting and formatting."
+    },
+    {
+      "id": "mem-09",
+      "paraphrase_index": 3,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Prefers Ruff for Python linting and formatting."
+    },
+    {
+      "id": "mem-10",
+      "paraphrase_index": 1,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Primary laptop runs Windows 11 with PowerShell."
+    },
+    {
+      "id": "mem-10",
+      "paraphrase_index": 2,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Primary laptop runs Windows 11 with PowerShell."
+    },
+    {
+      "id": "mem-10",
+      "paraphrase_index": 3,
+      "topic": "work",
+      "ok": true,
+      "top_hit": "Primary laptop runs Windows 11 with PowerShell."
+    },
+    {
+      "id": "mem-11",
+      "paraphrase_index": 1,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Pixel stores long-term memory as Markdown files under ~/.pixel/memory."
+    },
+    {
+      "id": "mem-11",
+      "paraphrase_index": 2,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Building Pixel, a voice-first multi-agent assistant."
+    },
+    {
+      "id": "mem-11",
+      "paraphrase_index": 3,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Building Pixel, a voice-first multi-agent assistant."
+    },
+    {
+      "id": "mem-12",
+      "paraphrase_index": 1,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Pixel stores long-term memory as Markdown files under ~/.pixel/memory."
+    },
+    {
+      "id": "mem-12",
+      "paraphrase_index": 2,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Pixel stores long-term memory as Markdown files under ~/.pixel/memory."
+    },
+    {
+      "id": "mem-12",
+      "paraphrase_index": 3,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Pixel stores long-term memory as Markdown files under ~/.pixel/memory."
+    },
+    {
+      "id": "mem-13",
+      "paraphrase_index": 1,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Pixel stores long-term memory as Markdown files under ~/.pixel/memory."
+    },
+    {
+      "id": "mem-13",
+      "paraphrase_index": 2,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Uses Ollama with nomic-embed-text for local embeddings."
+    },
+    {
+      "id": "mem-13",
+      "paraphrase_index": 3,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Uses Ollama with nomic-embed-text for local embeddings."
+    },
+    {
+      "id": "mem-14",
+      "paraphrase_index": 1,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Uses OpenCode headless server inside git worktrees for coding tasks."
+    },
+    {
+      "id": "mem-14",
+      "paraphrase_index": 2,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Uses OpenCode headless server inside git worktrees for coding tasks."
+    },
+    {
+      "id": "mem-14",
+      "paraphrase_index": 3,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Pixel stores long-term memory as Markdown files under ~/.pixel/memory."
+    },
+    {
+      "id": "mem-15",
+      "paraphrase_index": 1,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Core gateway listens only on loopback 127.0.0.1."
+    },
+    {
+      "id": "mem-15",
+      "paraphrase_index": 2,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Building Pixel, a voice-first multi-agent assistant."
+    },
+    {
+      "id": "mem-15",
+      "paraphrase_index": 3,
+      "topic": "projects",
+      "ok": true,
+      "top_hit": "Core gateway listens only on loopback 127.0.0.1."
+    },
+    {
+      "id": "mem-16",
+      "paraphrase_index": 1,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Sister's name is Priya and she lives in Pune."
+    },
+    {
+      "id": "mem-16",
+      "paraphrase_index": 2,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Sister's name is Priya and she lives in Pune."
+    },
+    {
+      "id": "mem-16",
+      "paraphrase_index": 3,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Sister's name is Priya and she lives in Pune."
+    },
+    {
+      "id": "mem-17",
+      "paraphrase_index": 1,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Mentor at work is named Arjun."
+    },
+    {
+      "id": "mem-17",
+      "paraphrase_index": 2,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Mentor at work is named Arjun."
+    },
+    {
+      "id": "mem-17",
+      "paraphrase_index": 3,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-18",
+      "paraphrase_index": 1,
+      "topic": "people",
+      "ok": false,
+      "top_hit": "Sister's name is Priya and she lives in Pune."
+    },
+    {
+      "id": "mem-18",
+      "paraphrase_index": 2,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-18",
+      "paraphrase_index": 3,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Adopted a golden retriever named Milo."
+    },
+    {
+      "id": "mem-19",
+      "paraphrase_index": 1,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Best friend Rohan plays acoustic guitar."
+    },
+    {
+      "id": "mem-19",
+      "paraphrase_index": 2,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Best friend Rohan plays acoustic guitar."
+    },
+    {
+      "id": "mem-19",
+      "paraphrase_index": 3,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Best friend Rohan plays acoustic guitar."
+    },
+    {
+      "id": "mem-20",
+      "paraphrase_index": 1,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-20",
+      "paraphrase_index": 2,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-20",
+      "paraphrase_index": 3,
+      "topic": "people",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-21",
+      "paraphrase_index": 1,
+      "topic": "health",
+      "ok": false,
+      "top_hit": "Aims to sleep by 11:00 PM on weekdays."
+    },
+    {
+      "id": "mem-21",
+      "paraphrase_index": 2,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Runs 5 kilometers every Tuesday and Thursday morning."
+    },
+    {
+      "id": "mem-21",
+      "paraphrase_index": 3,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Runs 5 kilometers every Tuesday and Thursday morning."
+    },
+    {
+      "id": "mem-22",
+      "paraphrase_index": 1,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Wears blue-light filtering glasses when coding at night."
+    },
+    {
+      "id": "mem-22",
+      "paraphrase_index": 2,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Wears blue-light filtering glasses when coding at night."
+    },
+    {
+      "id": "mem-22",
+      "paraphrase_index": 3,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Wears blue-light filtering glasses when coding at night."
+    },
+    {
+      "id": "mem-23",
+      "paraphrase_index": 1,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Aims to sleep by 11:00 PM on weekdays."
+    },
+    {
+      "id": "mem-23",
+      "paraphrase_index": 2,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Aims to sleep by 11:00 PM on weekdays."
+    },
+    {
+      "id": "mem-23",
+      "paraphrase_index": 3,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Aims to sleep by 11:00 PM on weekdays."
+    },
+    {
+      "id": "mem-24",
+      "paraphrase_index": 1,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Drinks at least 3 liters of water daily."
+    },
+    {
+      "id": "mem-24",
+      "paraphrase_index": 2,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Drinks at least 3 liters of water daily."
+    },
+    {
+      "id": "mem-24",
+      "paraphrase_index": 3,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Drinks at least 3 liters of water daily."
+    },
+    {
+      "id": "mem-25",
+      "paraphrase_index": 1,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Takes vitamin D3 supplements on Sunday mornings."
+    },
+    {
+      "id": "mem-25",
+      "paraphrase_index": 2,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Takes vitamin D3 supplements on Sunday mornings."
+    },
+    {
+      "id": "mem-25",
+      "paraphrase_index": 3,
+      "topic": "health",
+      "ok": true,
+      "top_hit": "Takes vitamin D3 supplements on Sunday mornings."
+    },
+    {
+      "id": "mem-26",
+      "paraphrase_index": 1,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Favorite weekend getaway is Coorg for coffee estates."
+    },
+    {
+      "id": "mem-26",
+      "paraphrase_index": 2,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Favorite weekend getaway is Coorg for coffee estates."
+    },
+    {
+      "id": "mem-26",
+      "paraphrase_index": 3,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Favorite weekend getaway is Coorg for coffee estates."
+    },
+    {
+      "id": "mem-27",
+      "paraphrase_index": 1,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    },
+    {
+      "id": "mem-27",
+      "paraphrase_index": 2,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Always books window seats on domestic flights."
+    },
+    {
+      "id": "mem-27",
+      "paraphrase_index": 3,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Always books window seats on domestic flights."
+    },
+    {
+      "id": "mem-28",
+      "paraphrase_index": 1,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Planning a two-week trip to Japan in October."
+    },
+    {
+      "id": "mem-28",
+      "paraphrase_index": 2,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Planning a two-week trip to Japan in October."
+    },
+    {
+      "id": "mem-28",
+      "paraphrase_index": 3,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Planning a two-week trip to Japan in October."
+    },
+    {
+      "id": "mem-29",
+      "paraphrase_index": 1,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Carries a 40-liter carry-on backpack instead of checked luggage."
+    },
+    {
+      "id": "mem-29",
+      "paraphrase_index": 2,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Carries a 40-liter carry-on backpack instead of checked luggage."
+    },
+    {
+      "id": "mem-29",
+      "paraphrase_index": 3,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Sister's name is Priya and she lives in Pune."
+    },
+    {
+      "id": "mem-30",
+      "paraphrase_index": 1,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Uses an international eSIM for mobile data abroad."
+    },
+    {
+      "id": "mem-30",
+      "paraphrase_index": 2,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Uses an international eSIM for mobile data abroad."
+    },
+    {
+      "id": "mem-30",
+      "paraphrase_index": 3,
+      "topic": "travel",
+      "ok": true,
+      "top_hit": "Teammate Sara maintains the deployment pipeline."
+    }
+  ]
+}

@@ -39,19 +39,19 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] **Gate 1:** success ≥85%, routing ≥90%, JSON ≥98%, coding ≥70%, apply/revert 100%
 
 ## Phase 2 — Memory + HITL
-- [ ] P2-01 (S) Memory file format spec (frontmatter + bullets)
-- [ ] P2-02 (M) Loader + SQLite FTS5 index
-- [ ] P2-03 (M) Local embedding model + vector search; hybrid ranking
-- [ ] P2-04 (M) `mem_add/edit/delete/search` tools; soft-delete trash
-- [ ] P2-05 (M) File watcher → reindex <2 s
-- [ ] P2-06 (M) Custom ADK memory service + per-turn top-k injection (token cap)
-- [ ] P2-07 (M) `memory_agent` + "remember/forget" intents
-- [ ] P2-08 (M) Approval manager (request/response, timeout=deny, audit log)
-- [ ] P2-09 (M) Approval UI (approve / deny / `edit:` text reply)
-- [ ] P2-10 (M) Wrap T2 tools (shell, delete, git push) with approval
-- [ ] P2-11 (M) (E) `memory_facts.jsonl` (30 facts × 3 paraphrases) + runner
-- [ ] P2-12 (S) (E) Edit-by-hand test (10 trials)
-- [ ] **Gate 2:** recall ≥90%, edit 10/10, T2 gated 100%
+- [x] P2-01 (S) Memory file format spec (frontmatter + bullets)
+- [x] P2-02 (M) Loader + SQLite FTS5 index
+- [x] P2-03 (M) Local embedding model + vector search; hybrid ranking
+- [x] P2-04 (M) `mem_add/edit/delete/search` tools; soft-delete trash
+- [x] P2-05 (M) File watcher → reindex <2 s
+- [x] P2-06 (M) Custom ADK memory service + per-turn top-k injection (token cap)
+- [x] P2-07 (M) `memory_agent` + "remember/forget" intents
+- [x] P2-08 (M) Approval manager (request/response, timeout=deny, audit log)
+- [x] P2-09 (M) Approval UI (approve / deny / `edit:` text reply)
+- [x] P2-10 (M) Wrap T2 tools (shell, delete, git push) with approval
+- [x] P2-11 (M) (E) `memory_facts.jsonl` (30 facts × 3 paraphrases) + runner
+- [x] P2-12 (S) (E) Edit-by-hand test (10 trials)
+- [x] **Gate 2:** recall ≥90%, edit 10/10, T2 gated 100%
 
 ## Phase 3 — Guardrails + eval harness
 - [ ] P3-01 (M) Tier registry (tool → T0/T1/T2) as config

@@ -24,9 +24,11 @@ ORCHESTRATOR_INSTRUCTION = (
     "live or recent information, web lookups, or facts that need sources.\n"
     "3. Delegate to `coder_agent` for reading, searching, editing, or writing code "
     "and repository files.\n"
-    "4. If the user names a specific skill (for example, `summarize-notes`), call "
+    "4. Delegate to `memory_agent` when the user asks to remember, forget, update, "
+    "or recall personal facts or preferences.\n"
+    "5. If the user names a specific skill (for example, `summarize-notes`), call "
     "`skill_load` directly; otherwise call `skill_list` first when a request may match a skill.\n"
-    "5. Only call tools that are available in this session, summarize tool results "
+    "6. Only call tools that are available in this session, summarize tool results "
     "concisely, and never invent tool outputs."
 )
 

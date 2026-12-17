@@ -1,7 +1,9 @@
-"""Gateway v0: FastAPI app serving `WS /ws/session` and minimal chat web UI."""
+"""Gateway v0: FastAPI app serving `WS /ws/session`, minimal chat UI, and HITL approval."""
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import uuid
 from pathlib import Path
@@ -13,10 +15,17 @@ from fastapi.responses import HTMLResponse
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools import FunctionTool
 from google.genai import types
 
+from pixel.agents.coder import create_coder_tool
+from pixel.agents.memory import create_memory_tool
 from pixel.agents.orchestrator import create_orchestrator
+from pixel.agents.research import create_research_tool
 from pixel.config import PixelConfig, load_config
+from pixel.hitl import ApprovalManager, ApprovalRequest
+from pixel.policy import make_t2_before_tool_callback
+from pixel.tools import create_skill_tools, create_t2_tools
 
 DEFAULT_WEB_DIR = Path(__file__).resolve().parents[3] / "clients" / "web"
 
@@ -26,11 +35,45 @@ def create_app(
     *,
     agent: LlmAgent | None = None,
     web_dir: Path | None = None,
+    approval_manager: ApprovalManager | None = None,
 ) -> FastAPI:
-    """Create the Pixel Gateway v0 FastAPI application."""
+    """Create the Pixel Gateway FastAPI application."""
     cfg = config if config is not None else load_config()
-    resolved_agent = agent if agent is not None else create_orchestrator(config=cfg)
     resolved_web_dir = web_dir if web_dir is not None else DEFAULT_WEB_DIR
+    active_ws: set[WebSocket] = set()
+
+    async def _broadcast_approval(req: ApprovalRequest) -> None:
+        frame = {
+            "type": "approval_request",
+            "request_id": req.request_id,
+            "tool_name": req.tool_name,
+            "args": req.args,
+            "tier": req.tier,
+        }
+        for ws in list(active_ws):
+            with contextlib.suppress(Exception):
+                await ws.send_json(frame)
+
+    manager = (
+        approval_manager
+        if approval_manager is not None
+        else ApprovalManager(prompt_callback=_broadcast_approval)
+    )
+    if agent is not None:
+        resolved_agent = agent
+    else:
+        resolved_agent = create_orchestrator(
+            config=cfg,
+            tools=[
+                create_research_tool(config=cfg),
+                create_coder_tool(config=cfg, approval_manager=manager),
+                create_memory_tool(config=cfg),
+                *[FunctionTool(t) for t in create_skill_tools(cfg.paths.skills_dirs)],
+                *[FunctionTool(t) for t in create_t2_tools(allowed_roots=cfg.paths.allowed_roots)],
+            ],
+        )
+        resolved_agent.before_tool_callback = make_t2_before_tool_callback(approval_manager=manager)
+
     runner = Runner(
         app_name=cfg.app.name,
         agent=resolved_agent,
@@ -39,6 +82,7 @@ def create_app(
     )
 
     app = FastAPI(title=f"{cfg.app.name} gateway", version="0.1.0")
+    app.state.approval_manager = manager
 
     @app.get("/health")
     async def health() -> dict[str, str]:
@@ -54,7 +98,24 @@ def create_app(
     @app.websocket("/ws/session")
     async def ws_session(websocket: WebSocket) -> None:
         await websocket.accept()
+        active_ws.add(websocket)
         default_session_id = f"ws-{uuid.uuid4().hex[:8]}"
+        active_turn: asyncio.Task[None] | None = None
+
+        async def _run_turn(text: str, session_id: str) -> None:
+            message = types.Content(role="user", parts=[types.Part(text=text)])
+            try:
+                async for event in runner.run_async(
+                    user_id="local-user",
+                    session_id=session_id,
+                    new_message=message,
+                ):
+                    for frame in _event_to_frames(event):
+                        await websocket.send_json(frame)
+                await websocket.send_json({"type": "done", "session_id": session_id})
+            except Exception as exc:
+                await websocket.send_json({"type": "error", "error": str(exc)})
+
         try:
             while True:
                 raw = await websocket.receive_text()
@@ -68,26 +129,37 @@ def create_app(
                     await websocket.send_json({"type": "error", "error": "Expected JSON object"})
                     continue
 
+                msg_type = str(payload.get("type") or "message")
+                if msg_type == "approval_response":
+                    req_id = str(payload.get("request_id") or "")
+                    reply = str(payload.get("reply") or "")
+                    try:
+                        accepted = manager.submit_response(req_id, reply)
+                    except ValueError as exc:
+                        await websocket.send_json({"type": "error", "error": str(exc)})
+                        continue
+                    await websocket.send_json(
+                        {"type": "approval_ack", "request_id": req_id, "ok": accepted}
+                    )
+                    continue
+
                 text = str(payload.get("text") or "").strip()
                 if not text:
                     await websocket.send_json({"type": "error", "error": "Empty message text"})
                     continue
 
                 session_id = str(payload.get("session_id") or default_session_id)
-                message = types.Content(role="user", parts=[types.Part(text=text)])
-                try:
-                    async for event in runner.run_async(
-                        user_id="local-user",
-                        session_id=session_id,
-                        new_message=message,
-                    ):
-                        for frame in _event_to_frames(event):
-                            await websocket.send_json(frame)
-                    await websocket.send_json({"type": "done", "session_id": session_id})
-                except Exception as exc:
-                    await websocket.send_json({"type": "error", "error": str(exc)})
+                if active_turn is not None and not active_turn.done():
+                    await active_turn
+                active_turn = asyncio.create_task(_run_turn(text, session_id))
         except WebSocketDisconnect:
-            return
+            active_ws.discard(websocket)
+            if active_turn is not None and not active_turn.done():
+                active_turn.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await active_turn
+        finally:
+            active_ws.discard(websocket)
 
     return app
 

@@ -36,6 +36,13 @@ class VerificationConfig(BaseModel):
     timeout_seconds: float = 60.0
 
 
+class MemoryConfig(BaseModel):
+    dir: str = "~/.pixel/memory"
+    embedder: Literal["ollama", "local_hash"] = "ollama"
+    embedding_model: str = "nomic-embed-text"
+    ollama_url: str = "http://127.0.0.1:11434"
+
+
 class McpServerConfig(BaseModel):
     transport: Literal["stdio", "sse", "streamable_http"]
     enabled: bool = True
@@ -54,6 +61,7 @@ class PixelConfig(BaseModel):
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
     verification: VerificationConfig = Field(default_factory=VerificationConfig)
+    memory: MemoryConfig = Field(default_factory=MemoryConfig)
     mcp: dict[str, McpServerConfig] = Field(default_factory=dict)
 
 

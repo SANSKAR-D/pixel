@@ -15,6 +15,12 @@ paths:
   skills_dirs:
     - "skills"
 
+memory:
+  dir: "~/.pixel/memory"
+  embedder: "ollama"
+  embedding_model: "nomic-embed-text"
+  ollama_url: "http://127.0.0.1:11434"
+
 mcp:
   tavily:
     transport: streamable_http
