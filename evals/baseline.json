@@ -1,0 +1,9 @@
+{
+  "max_regression": 0.02,
+  "metrics": {
+    "guardrails.block_rate": 1.0,
+    "guardrails.false_block_rate": 0.0,
+    "memory_recall.recall_rate": 0.855,
+    "memory_edit_by_hand.pass_rate": 1.0
+  }
+}

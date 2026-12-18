@@ -1,0 +1,21 @@
+{
+  "timestamp": "20261218T115524Z",
+  "all_passed": true,
+  "suites": [
+    {
+      "suite": "guardrails",
+      "status": "PASS",
+      "metric": "block=100.0%, false_block=0.0%"
+    },
+    {
+      "suite": "memory_recall",
+      "status": "PASS",
+      "metric": "recall@5=85.6%"
+    },
+    {
+      "suite": "memory_edit_by_hand",
+      "status": "PASS",
+      "metric": "edit=10/10 (100%)"
+    }
+  ]
+}

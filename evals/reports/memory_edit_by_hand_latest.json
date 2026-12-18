@@ -10,7 +10,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.161
+      "reindex_s": 0.153
     },
     {
       "id": "edit-02",
@@ -18,7 +18,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.155
+      "reindex_s": 0.094
     },
     {
       "id": "edit-03",
@@ -26,7 +26,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.137
+      "reindex_s": 0.14
     },
     {
       "id": "edit-04",
@@ -34,7 +34,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.149
+      "reindex_s": 0.13
     },
     {
       "id": "edit-05",
@@ -42,7 +42,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.143
+      "reindex_s": 0.127
     },
     {
       "id": "edit-06",
@@ -58,7 +58,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.119
+      "reindex_s": 0.13
     },
     {
       "id": "edit-08",
@@ -66,7 +66,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.133
+      "reindex_s": 0.126
     },
     {
       "id": "edit-09",
@@ -74,7 +74,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.148
+      "reindex_s": 0.137
     },
     {
       "id": "edit-10",
@@ -82,7 +82,7 @@
       "watched": true,
       "new_found": true,
       "old_gone": true,
-      "reindex_s": 0.135
+      "reindex_s": 0.153
     }
   ]
 }

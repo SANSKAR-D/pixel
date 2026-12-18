@@ -24,7 +24,11 @@ from pixel.agents.orchestrator import create_orchestrator
 from pixel.agents.research import create_research_tool
 from pixel.config import PixelConfig, load_config
 from pixel.hitl import ApprovalManager, ApprovalRequest
-from pixel.policy import make_t2_before_tool_callback
+from pixel.policy import (
+    make_guardrail_before_model_callback,
+    make_secret_scrubber_after_model_callback,
+    make_t2_before_tool_callback,
+)
 from pixel.tools import create_skill_tools, create_t2_tools
 
 DEFAULT_WEB_DIR = Path(__file__).resolve().parents[3] / "clients" / "web"
@@ -73,6 +77,8 @@ def create_app(
             ],
         )
         resolved_agent.before_tool_callback = make_t2_before_tool_callback(approval_manager=manager)
+        resolved_agent.before_model_callback = make_guardrail_before_model_callback()
+        resolved_agent.after_model_callback = make_secret_scrubber_after_model_callback()
 
     runner = Runner(
         app_name=cfg.app.name,

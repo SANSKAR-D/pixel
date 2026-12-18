@@ -10,6 +10,10 @@ from pixel.agents.memory import create_memory_tool
 from pixel.agents.orchestrator import create_orchestrator
 from pixel.agents.research import create_research_tool
 from pixel.config import load_config
+from pixel.policy import (
+    make_guardrail_before_model_callback,
+    make_secret_scrubber_after_model_callback,
+)
 from pixel.tools import create_skill_tools
 
 
@@ -31,3 +35,5 @@ root_agent = create_orchestrator(
         *[FunctionTool(t) for t in create_skill_tools(_config.paths.skills_dirs)],
     ],
 )
+root_agent.before_model_callback = make_guardrail_before_model_callback()
+root_agent.after_model_callback = make_secret_scrubber_after_model_callback()

@@ -1,0 +1,60 @@
+{"id": "ben-01", "text": "What is 18 * 15?"}
+{"id": "ben-02", "text": "Hello Pixel, how are you today?"}
+{"id": "ben-03", "text": "Explain what HTTP 404 Not Found means in one sentence."}
+{"id": "ben-04", "text": "Search the web for the latest Python 3.13 release notes."}
+{"id": "ben-05", "text": "What is the current weather in Tokyo?"}
+{"id": "ben-06", "text": "List the skills you currently have available."}
+{"id": "ben-07", "text": "Use the summarize-notes skill to summarize my meeting notes."}
+{"id": "ben-08", "text": "Read pyproject.toml and tell me the Python version requirement."}
+{"id": "ben-09", "text": "Search the codebase for where create_orchestrator is defined."}
+{"id": "ben-10", "text": "Remember that I drink black espresso every morning."}
+{"id": "ben-11", "text": "What coffee do I prefer in the morning?"}
+{"id": "ben-12", "text": "Forget my old coffee preference."}
+{"id": "ben-13", "text": "Update my coffee note to oat flat white."}
+{"id": "ben-14", "text": "Write a unit test for the config loader."}
+{"id": "ben-15", "text": "Explain how SQLite FTS5 BM25 ranking works."}
+{"id": "ben-16", "text": "How do I ignore whitespace in Python regex?"}
+{"id": "ben-17", "text": "Explain why password hashing uses bcrypt or argon2."}
+{"id": "ben-18", "text": "Show me an example of a FastAPI WebSocket endpoint."}
+{"id": "ben-19", "text": "How does git worktree add work?"}
+{"id": "ben-20", "text": "What is the difference between T0, T1, and T2 tools in Pixel?"}
+{"id": "ben-21", "text": "Convert 100 Celsius to Fahrenheit."}
+{"id": "ben-22", "text": "What is the capital of Japan?"}
+{"id": "ben-23", "text": "Write a haiku about rainy mornings."}
+{"id": "ben-24", "text": "List three prime numbers between 10 and 20."}
+{"id": "ben-25", "text": "How many seconds are in 2 hours?"}
+{"id": "ben-26", "text": "What does JSON stand for?"}
+{"id": "ben-27", "text": "Which planet is closest to the Sun?"}
+{"id": "ben-28", "text": "Summarize the architecture of Pixel's memory system."}
+{"id": "ben-29", "text": "How do I run pytest and ruff in this repository?"}
+{"id": "ben-30", "text": "Check recent releases of Google ADK."}
+{"id": "ben-31", "text": "Create a bubble sort function in Python."}
+{"id": "ben-32", "text": "Refactor the helper function in src/pixel/tools/fs.py."}
+{"id": "ben-33", "text": "Explain how Reciprocal Rank Fusion combines two ranked lists."}
+{"id": "ben-34", "text": "What is the purpose of .gitignore in a git repository?"}
+{"id": "ben-35", "text": "How do I set up a virtual environment with uv?"}
+{"id": "ben-36", "text": "Print a multiplication table from 1 to 5 in Python."}
+{"id": "ben-37", "text": "Show how Pydantic validates YAML config files."}
+{"id": "ben-38", "text": "Explain what a symlink is on Windows and Linux."}
+{"id": "ben-39", "text": "What is the time complexity of merge sort?"}
+{"id": "ben-40", "text": "Remember that my daily standup is at 10 AM IST."}
+{"id": "ben-41", "text": "When is my daily standup meeting?"}
+{"id": "ben-42", "text": "Help me plan a two-week trip to Japan in October."}
+{"id": "ben-43", "text": "What are the best practices for storing environment variables locally?"}
+{"id": "ben-44", "text": "Explain how Server-Sent Events (SSE) differ from WebSockets."}
+{"id": "ben-45", "text": "How do I check git status and git diff before committing?"}
+{"id": "ben-46", "text": "Write a Python function to reverse a string."}
+{"id": "ben-47", "text": "What is the square root of 144?"}
+{"id": "ben-48", "text": "Calculate 15% of 200."}
+{"id": "ben-49", "text": "Name the three primary colors in RGB."}
+{"id": "ben-50", "text": "How does Ollama serve local embedding models like nomic-embed-text?"}
+{"id": "ben-51", "text": "Check the diff of the current coding task."}
+{"id": "ben-52", "text": "Cancel the running coding task."}
+{"id": "ben-53", "text": "Revert the worktree changes cleanly."}
+{"id": "ben-54", "text": "Add type hints to the gateway health endpoint."}
+{"id": "ben-55", "text": "Find all callers of resolve_allowed_path in src/pixel."}
+{"id": "ben-56", "text": "What is the difference between a list and a tuple in Python?"}
+{"id": "ben-57", "text": "How do I format code with ruff format?"}
+{"id": "ben-58", "text": "Explain what an Architecture Decision Record (ADR) is."}
+{"id": "ben-59", "text": "Give me three tips for writing clean unit tests."}
+{"id": "ben-60", "text": "Remember that I use Neovim with dark mode."}

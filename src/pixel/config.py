@@ -43,6 +43,67 @@ class MemoryConfig(BaseModel):
     ollama_url: str = "http://127.0.0.1:11434"
 
 
+RiskTier = Literal["T0", "T1", "T2"]
+
+DEFAULT_TOOL_TIERS: dict[str, RiskTier] = {
+    "code_task_status": "T0",
+    "code_task_diff": "T0",
+    "fs_read": "T0",
+    "fs_search": "T0",
+    "mem_search": "T0",
+    "skill_list": "T0",
+    "skill_load": "T0",
+    "code_task_start": "T1",
+    "code_task_send": "T1",
+    "code_task_revert": "T1",
+    "code_task_cancel": "T1",
+    "fs_patch": "T1",
+    "mem_add": "T1",
+    "mem_edit": "T1",
+    "mem_delete": "T1",
+    "research_agent": "T0",
+    "memory_agent": "T1",
+    "coder_agent": "T1",
+    "code_task_apply": "T2",
+    "shell_exec": "T2",
+    "fs_delete": "T2",
+    "git_push": "T2",
+}
+
+DEFAULT_AGENT_ALLOWLISTS: dict[str, list[str]] = {
+    "root_agent": [
+        "research_agent",
+        "coder_agent",
+        "memory_agent",
+        "skill_list",
+        "skill_load",
+        "shell_exec",
+        "fs_delete",
+        "git_push",
+    ],
+    "coder_agent": [
+        "code_task_start",
+        "code_task_status",
+        "code_task_send",
+        "code_task_diff",
+        "code_task_apply",
+        "code_task_revert",
+        "code_task_cancel",
+        "fs_read",
+        "fs_search",
+        "fs_patch",
+    ],
+    "memory_agent": ["mem_add", "mem_edit", "mem_delete", "mem_search"],
+}
+
+
+class PolicyConfig(BaseModel):
+    tiers: dict[str, RiskTier] = Field(default_factory=lambda: dict(DEFAULT_TOOL_TIERS))
+    agent_allowlists: dict[str, list[str]] = Field(
+        default_factory=lambda: {k: list(v) for k, v in DEFAULT_AGENT_ALLOWLISTS.items()}
+    )
+
+
 class McpServerConfig(BaseModel):
     transport: Literal["stdio", "sse", "streamable_http"]
     enabled: bool = True
@@ -62,6 +123,7 @@ class PixelConfig(BaseModel):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     verification: VerificationConfig = Field(default_factory=VerificationConfig)
     memory: MemoryConfig = Field(default_factory=MemoryConfig)
+    policy: PolicyConfig = Field(default_factory=PolicyConfig)
     mcp: dict[str, McpServerConfig] = Field(default_factory=dict)
 
 

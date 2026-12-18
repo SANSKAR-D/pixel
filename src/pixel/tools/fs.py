@@ -8,33 +8,14 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from pixel.config import load_config
+from pixel.policy.sandbox import resolve_allowed_path
+from pixel.policy.sandbox import resolve_roots as _resolve_roots
 
 DEFAULT_MAX_READ_BYTES = 32_768
 DEFAULT_MAX_SEARCH_RESULTS = 50
 MAX_LINE_PREVIEW_CHARS = 300
 IGNORED_DIRS = frozenset({".git", ".venv", "__pycache__", "node_modules", ".pytest_cache"})
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
-
-
-def _resolve_roots(allowed_roots: Sequence[str | Path] | None) -> list[Path]:
-    roots = allowed_roots if allowed_roots is not None else load_config().paths.allowed_roots
-    return [Path(r).expanduser().resolve() for r in roots]
-
-
-def resolve_allowed_path(
-    path: str | Path,
-    allowed_roots: Sequence[str | Path] | None = None,
-) -> Path:
-    """Resolve `path` (including `..` and symlinks) and ensure it is inside `allowed_roots`."""
-    resolved_roots = _resolve_roots(allowed_roots)
-    if not resolved_roots:
-        raise PermissionError("No allowed_roots configured")
-
-    candidate = Path(path).expanduser().resolve()
-    if not any(candidate.is_relative_to(root) for root in resolved_roots):
-        raise PermissionError(f"Path outside allowed roots: {path}")
-    return candidate
 
 
 def _read_impl(

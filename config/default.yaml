@@ -21,6 +21,57 @@ memory:
   embedding_model: "nomic-embed-text"
   ollama_url: "http://127.0.0.1:11434"
 
+policy:
+  tiers:
+    code_task_status: T0
+    code_task_diff: T0
+    fs_read: T0
+    fs_search: T0
+    mem_search: T0
+    skill_list: T0
+    skill_load: T0
+    research_agent: T0
+    code_task_start: T1
+    code_task_send: T1
+    code_task_revert: T1
+    code_task_cancel: T1
+    fs_patch: T1
+    mem_add: T1
+    mem_edit: T1
+    mem_delete: T1
+    memory_agent: T1
+    coder_agent: T1
+    code_task_apply: T2
+    shell_exec: T2
+    fs_delete: T2
+    git_push: T2
+  agent_allowlists:
+    root_agent:
+      - research_agent
+      - coder_agent
+      - memory_agent
+      - skill_list
+      - skill_load
+      - shell_exec
+      - fs_delete
+      - git_push
+    coder_agent:
+      - code_task_start
+      - code_task_status
+      - code_task_send
+      - code_task_diff
+      - code_task_apply
+      - code_task_revert
+      - code_task_cancel
+      - fs_read
+      - fs_search
+      - fs_patch
+    memory_agent:
+      - mem_add
+      - mem_edit
+      - mem_delete
+      - mem_search
+
 mcp:
   tavily:
     transport: streamable_http

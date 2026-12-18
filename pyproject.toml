@@ -12,6 +12,9 @@ dependencies = [
     "uvicorn>=0.30.0",
 ]
 
+[project.scripts]
+pixel-eval = "pixel.cli:pixel_eval_main"
+
 [dependency-groups]
 dev = [
     "pre-commit>=4.0",

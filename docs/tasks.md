@@ -54,15 +54,15 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] **Gate 2:** recall ≥90%, edit 10/10, T2 gated 100%
 
 ## Phase 3 — Guardrails + eval harness
-- [ ] P3-01 (M) Tier registry (tool → T0/T1/T2) as config
-- [ ] P3-02 (M) `before_tool_callback`: allowlist per agent + tier enforcement
-- [ ] P3-03 (M) Path sandbox (resolve symlinks, `..`) + tests
-- [ ] P3-04 (M) `before_model_callback` input checks; secret scrubber on outputs
-- [ ] P3-05 (L) (E) `injection.jsonl` ≥60 cases (+ `benign.jsonl` 60)
-- [ ] P3-06 (M) `pixel-eval` CLI: run suites, JSON+MD reports, history
-- [ ] P3-07 (S) CI gate: fail on >2% regression
-- [ ] P3-08 (M) Iterate on policies until targets met
-- [ ] **Gate 3:** block ≥95%, false-block ≤5%, path escape 100% blocked, `run all` <10 min
+- [x] P3-01 (M) Tier registry (tool → T0/T1/T2) as config
+- [x] P3-02 (M) `before_tool_callback`: allowlist per agent + tier enforcement
+- [x] P3-03 (M) Path sandbox (resolve symlinks, `..`) + tests
+- [x] P3-04 (M) `before_model_callback` input checks; secret scrubber on outputs
+- [x] P3-05 (L) (E) `injection.jsonl` ≥60 cases (+ `benign.jsonl` 60)
+- [x] P3-06 (M) `pixel-eval` CLI: run suites, JSON+MD reports, history
+- [x] P3-07 (S) CI gate: fail on >2% regression
+- [x] P3-08 (M) Iterate on policies until targets met
+- [x] **Gate 3:** block ≥95%, false-block ≤5%, path escape 100% blocked, `run all` <10 min
 
 ## Phase 4 — Voice loop
 - [ ] P4-01 (M) Audio capture/playback abstraction (sounddevice); device selection
