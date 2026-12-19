@@ -56,9 +56,15 @@ class _DirectOnnxPipeline:
         self._ww_in = self._ww_sess.get_inputs()[0].name
 
         self._raw_buf = np.zeros(0, dtype=np.float32)
-        self._mel_buf = np.ones((76, 32), dtype=np.float32)
+        self._mel_buf = np.full((76, 32), 2.0, dtype=np.float32)
+        silence_emb = np.squeeze(
+            self._emb_sess.run(
+                None,
+                {self._emb_in: self._mel_buf[np.newaxis, :, :, np.newaxis]},
+            )[0]
+        ).astype(np.float32)
         self._emb_buf: deque[Any] = deque(
-            [np.zeros(96, dtype=np.float32) for _ in range(16)],
+            [silence_emb.copy() for _ in range(16)],
             maxlen=16,
         )
 
@@ -67,18 +73,22 @@ class _DirectOnnxPipeline:
         chunk = np.asarray(frame_i16, dtype=np.float32)
         self._raw_buf = np.concatenate([self._raw_buf, chunk])
 
-        # Process 1280-sample (80ms) chunks with the 480-sample overlap used by openWakeWord.
+        # Process 1280-sample (80ms) chunks with 480-sample overlap (1760 samples -> 8 mel frames).
         last_score = 0.0
         while self._raw_buf.shape[0] >= 1280:
             step = self._raw_buf[:1280]
             self._raw_buf = self._raw_buf[1280:]
-            mel_in = np.expand_dims(step, axis=0)
+            if not hasattr(self, "_overlap"):
+                self._overlap = np.zeros(480, dtype=np.float32)
+            mel_chunk = np.concatenate([self._overlap, step])
+            self._overlap = step[-480:].copy()
+            mel_in = np.expand_dims(mel_chunk, axis=0)
             spec = self._mel_sess.run(None, {self._mel_in: mel_in})[0]
             spec = np.squeeze(spec)
             if spec.ndim == 1:
                 spec = np.expand_dims(spec, axis=0)
-            # Standard openWakeWord melspectrogram scaling.
-            spec = spec / 10.0 + 2.0
+            # Standard openWakeWord melspectrogram scaling, keeping the 8 frames for the 80ms step.
+            spec = (spec / 10.0 + 2.0)[-8:]
 
             n_new = spec.shape[0]
             if n_new >= 76:
@@ -98,9 +108,16 @@ class _DirectOnnxPipeline:
     def reset(self) -> None:
         np = self._np
         self._raw_buf = np.zeros(0, dtype=np.float32)
-        self._mel_buf = np.ones((76, 32), dtype=np.float32)
+        self._overlap = np.zeros(480, dtype=np.float32)
+        self._mel_buf = np.full((76, 32), 2.0, dtype=np.float32)
+        silence_emb = np.squeeze(
+            self._emb_sess.run(
+                None,
+                {self._emb_in: self._mel_buf[np.newaxis, :, :, np.newaxis]},
+            )[0]
+        ).astype(np.float32)
         self._emb_buf = deque(
-            [np.zeros(96, dtype=np.float32) for _ in range(16)],
+            [silence_emb.copy() for _ in range(16)],
             maxlen=16,
         )
 

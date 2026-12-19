@@ -1,0 +1,50 @@
+{"id": "wer-01", "text": "Hey Pixel, what time is it right now?"}
+{"id": "wer-02", "text": "Search the web for the latest Python release notes."}
+{"id": "wer-03", "text": "Run pytest quietly and show me any failing tests."}
+{"id": "wer-04", "text": "Check git status and show the unified diff."}
+{"id": "wer-05", "text": "Open pyproject toml and check the dependencies."}
+{"id": "wer-06", "text": "Remember that I drink black espresso every morning."}
+{"id": "wer-07", "text": "Forget my old coffee preference."}
+{"id": "wer-08", "text": "What is the current weather in Tokyo?"}
+{"id": "wer-09", "text": "List all available skills in the skills folder."}
+{"id": "wer-10", "text": "Use the summarize notes skill on my meeting transcript."}
+{"id": "wer-11", "text": "Start a coding task to fix the bug in workspace dot py."}
+{"id": "wer-12", "text": "Cancel the running OpenCode coding task."}
+{"id": "wer-13", "text": "Apply the worktree changes to the main branch."}
+{"id": "wer-14", "text": "Revert the temporary git worktree cleanly."}
+{"id": "wer-15", "text": "Run ruff check and ruff format check on the repository."}
+{"id": "wer-16", "text": "Check the FastAPI gateway health endpoint on localhost."}
+{"id": "wer-17", "text": "Bind the server strictly to loopback one twenty seven zero zero one."}
+{"id": "wer-18", "text": "Explain how SQLite FTS5 BM25 ranking works."}
+{"id": "wer-19", "text": "Use Ollama with nomic embed text for local embeddings."}
+{"id": "wer-20", "text": "Approve the shell exec tool call."}
+{"id": "wer-21", "text": "Deny the git push request."}
+{"id": "wer-22", "text": "Add a before tool callback to enforce tier T2 approval."}
+{"id": "wer-23", "text": "Scrub API keys and bearer tokens from the model output."}
+{"id": "wer-24", "text": "Verify the path sandbox blocks parent directory traversal."}
+{"id": "wer-25", "text": "Run pixel eval gate to check for regressions."}
+{"id": "wer-26", "text": "What is eighteen times fifteen?"}
+{"id": "wer-27", "text": "Explain HTTP four zero four not found in one sentence."}
+{"id": "wer-28", "text": "Write a unit test for the config loader."}
+{"id": "wer-29", "text": "Search the codebase for create orchestrator."}
+{"id": "wer-30", "text": "Find all callers of resolve allowed path."}
+{"id": "wer-31", "text": "Create a bubble sort function in Python."}
+{"id": "wer-32", "text": "Refactor the helper function in fs dot py."}
+{"id": "wer-33", "text": "Explain how reciprocal rank fusion combines two ranked lists."}
+{"id": "wer-34", "text": "What is the time complexity of merge sort?"}
+{"id": "wer-35", "text": "Remember that my daily standup is at ten AM."}
+{"id": "wer-36", "text": "When is my daily standup meeting?"}
+{"id": "wer-37", "text": "Remind me to take vitamin D3 on Sunday morning."}
+{"id": "wer-38", "text": "Check my schedule for tomorrow afternoon."}
+{"id": "wer-39", "text": "Summarize the latest commit message in the repository."}
+{"id": "wer-40", "text": "Show the diff for the coding task."}
+{"id": "wer-41", "text": "What is the square root of one hundred forty four?"}
+{"id": "wer-42", "text": "Convert one hundred Celsius to Fahrenheit."}
+{"id": "wer-43", "text": "Explain the difference between WebSockets and server sent events."}
+{"id": "wer-44", "text": "How does faster whisper int8 run on the GPU?"}
+{"id": "wer-45", "text": "Switch Kokoro voice output to brief mode."}
+{"id": "wer-46", "text": "Stop and flush the audio playback queue."}
+{"id": "wer-47", "text": "Check the Silero VAD speech threshold."}
+{"id": "wer-48", "text": "Parse the JSONL evaluation report."}
+{"id": "wer-49", "text": "Update the markdown frontmatter in preferences."}
+{"id": "wer-50", "text": "Good morning Pixel, are you ready to work?"}

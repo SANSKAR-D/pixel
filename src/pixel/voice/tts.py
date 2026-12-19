@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Iterator
 from pathlib import Path
@@ -124,6 +125,7 @@ class KokoroTTS(_BaseLocalTTS):
         if self._pipeline is not None:
             return
         try:
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
             import torch
 
             if not hasattr(torch.jit, "script"):
@@ -134,7 +136,7 @@ class KokoroTTS(_BaseLocalTTS):
             raise RuntimeError(
                 "kokoro is not installed. Install with: uv pip install kokoro"
             ) from exc
-        self._pipeline = KPipeline(lang_code=self.lang_code)
+        self._pipeline = KPipeline(lang_code=self.lang_code, repo_id="hexgrad/Kokoro-82M")
 
     def synthesize(self, text: str) -> tuple[list[float], int]:
         if not text.strip():

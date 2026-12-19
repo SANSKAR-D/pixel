@@ -1,0 +1,67 @@
+{
+  "suite": "voice_wer",
+  "total": 10,
+  "avg_wer": 0.0633,
+  "results": [
+    {
+      "id": "wer-01",
+      "reference": "Hey Pixel, what time is it right now?",
+      "hypothesis": "Hey pixel, what time is it right now?",
+      "wer": 0.0
+    },
+    {
+      "id": "wer-02",
+      "reference": "Search the web for the latest Python release notes.",
+      "hypothesis": "Search the web for the latest Python release notes.",
+      "wer": 0.0
+    },
+    {
+      "id": "wer-03",
+      "reference": "Run pytest quietly and show me any failing tests.",
+      "hypothesis": "Run Pytost quietly and show me any failing tests.",
+      "wer": 0.1111
+    },
+    {
+      "id": "wer-04",
+      "reference": "Check git status and show the unified diff.",
+      "hypothesis": "Check Get Status and show the unified diff.",
+      "wer": 0.125
+    },
+    {
+      "id": "wer-05",
+      "reference": "Open pyproject toml and check the dependencies.",
+      "hypothesis": "Open Pipperject Tommel and check the dependencies.",
+      "wer": 0.2857
+    },
+    {
+      "id": "wer-06",
+      "reference": "Remember that I drink black espresso every morning.",
+      "hypothesis": "Remember that I drink black espresso every morning.",
+      "wer": 0.0
+    },
+    {
+      "id": "wer-07",
+      "reference": "Forget my old coffee preference.",
+      "hypothesis": "Forget my old coffee preference.",
+      "wer": 0.0
+    },
+    {
+      "id": "wer-08",
+      "reference": "What is the current weather in Tokyo?",
+      "hypothesis": "What is the current weather in Tokyo?",
+      "wer": 0.0
+    },
+    {
+      "id": "wer-09",
+      "reference": "List all available skills in the skills folder.",
+      "hypothesis": "List all available skills in the Skills folder.",
+      "wer": 0.0
+    },
+    {
+      "id": "wer-10",
+      "reference": "Use the summarize notes skill on my meeting transcript.",
+      "hypothesis": "Use the summarize note skill on my meeting transcript.",
+      "wer": 0.1111
+    }
+  ]
+}

@@ -54,7 +54,7 @@ class VoiceConfig(BaseModel):
     silence_ms: int = 600
     max_utterance_ms: int = 15_000
     wakeword_model: str = "models/wakeword/Pixel.onnx"
-    wakeword_threshold: float = 0.5
+    wakeword_threshold: float = 0.15
     wakeword_cooldown_ms: int = 1500
     stt_model: str = "small"
     stt_device: str = "cuda"

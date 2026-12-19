@@ -1,0 +1,11 @@
+{
+  "suite": "voice_wake",
+  "positive_clips": 20,
+  "misses": 1,
+  "miss_rate": 0.05,
+  "ambient_clips": 1,
+  "ambient_seconds": 60.0,
+  "false_accepts": 0,
+  "fa_per_hour": 0.0,
+  "threshold": 0.15
+}

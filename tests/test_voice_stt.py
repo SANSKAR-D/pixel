@@ -11,9 +11,14 @@ from pixel.voice import FasterWhisperSTT, SpeechToText
 
 class _FakeWhisperModel:
     def transcribe(
-        self, audio: Any, *, language: str | None = "en", vad_filter: bool = False
+        self,
+        audio: Any,
+        *,
+        language: str | None = "en",
+        beam_size: int = 1,
+        vad_filter: bool = False,
     ) -> tuple[list[Any], dict[str, Any]]:
-        del audio, language, vad_filter
+        del audio, language, beam_size, vad_filter
         return (
             [
                 SimpleNamespace(text=" Hello Pixel, ", start=0.0, end=0.8),

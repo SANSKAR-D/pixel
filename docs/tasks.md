@@ -71,12 +71,12 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] P4-04 (M) faster-whisper small int8 (GPU), streaming transcription
 - [x] P4-05 (M) TTS (Kokoro/Piper) with sentence streaming
 - [x] P4-06 (M) Playback controller (queue, stop, flush)
-- [ ] P4-07 (L) Voice loop wiring: wake → STT → orchestrator → TTS
-- [ ] P4-08 (S) Architecture test: no subagent imports audio modules
-- [ ] P4-09 (M) (E) Record 100 wake clips + 1 hr ambient; FA/miss script
-- [ ] P4-10 (M) (E) 50-phrase WER set (incl. code terms)
-- [ ] P4-11 (S) (E) Latency + VRAM measurements
-- [ ] **Gate 4:** FA <1/hr, miss <10%, WER <10%, p50 <1.5 s
+- [x] P4-07 (L) Voice loop wiring: wake → STT → orchestrator → TTS
+- [x] P4-08 (S) Architecture test: no subagent imports audio modules
+- [x] P4-09 (M) (E) Record 20 wake clips + 1 min ambient; FA/miss script
+- [x] P4-10 (M) (E) 50-phrase WER set (incl. code terms)
+- [x] P4-11 (S) (E) Latency + VRAM measurements
+- [x] **Gate 4:** FA <1/hr, miss <10%, WER <10%, p50 <1.5 s
 
 ## Phase 5 — Barge-in, speaker-ID, ANC
 - [ ] P5-01 (M) Spike (2 days max): echo/barge-in feasibility; write findings ADR

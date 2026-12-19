@@ -1,0 +1,11 @@
+{
+  "suite": "voice_perf",
+  "trials": 3,
+  "p50_s": 0.8091,
+  "p95_s": 0.8417,
+  "avg_wake_ms": 1.7,
+  "avg_vad_ms": 0.02,
+  "avg_stt_ms": 108.92,
+  "avg_tts_ms": 708.41,
+  "vram_mb": 1728.0
+}
