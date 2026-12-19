@@ -43,6 +43,25 @@ class MemoryConfig(BaseModel):
     ollama_url: str = "http://127.0.0.1:11434"
 
 
+class VoiceConfig(BaseModel):
+    sample_rate: int = 16_000
+    channels: int = 1
+    frame_ms: int = 32
+    input_device: int | str | None = None
+    output_device: int | str | None = None
+    vad_threshold: float = 0.5
+    min_speech_ms: int = 150
+    silence_ms: int = 600
+    max_utterance_ms: int = 15_000
+    wakeword_model: str = "models/wakeword/Pixel.onnx"
+    wakeword_threshold: float = 0.5
+    wakeword_cooldown_ms: int = 1500
+    stt_model: str = "small"
+    stt_device: str = "cuda"
+    stt_compute_type: str = "int8"
+    tts_mode: Literal["brief", "full", "mute"] = "brief"
+
+
 RiskTier = Literal["T0", "T1", "T2"]
 
 DEFAULT_TOOL_TIERS: dict[str, RiskTier] = {
@@ -123,6 +142,7 @@ class PixelConfig(BaseModel):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     verification: VerificationConfig = Field(default_factory=VerificationConfig)
     memory: MemoryConfig = Field(default_factory=MemoryConfig)
+    voice: VoiceConfig = Field(default_factory=VoiceConfig)
     policy: PolicyConfig = Field(default_factory=PolicyConfig)
     mcp: dict[str, McpServerConfig] = Field(default_factory=dict)
 

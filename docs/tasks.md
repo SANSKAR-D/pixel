@@ -65,12 +65,12 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] **Gate 3:** block ≥95%, false-block ≤5%, path escape 100% blocked, `run all` <10 min
 
 ## Phase 4 — Voice loop
-- [ ] P4-01 (M) Audio capture/playback abstraction (sounddevice); device selection
-- [ ] P4-02 (M) Silero VAD + endpointing
-- [ ] P4-03 (L) openWakeWord custom phrase: collect samples, train, tune threshold
-- [ ] P4-04 (M) faster-whisper small int8 (GPU), streaming transcription
-- [ ] P4-05 (M) TTS (Kokoro/Piper) with sentence streaming
-- [ ] P4-06 (M) Playback controller (queue, stop, flush)
+- [x] P4-01 (M) Audio capture/playback abstraction (sounddevice); device selection
+- [x] P4-02 (M) Silero VAD + endpointing
+- [x] P4-03 (L) openWakeWord custom phrase: collect samples, train, tune threshold
+- [x] P4-04 (M) faster-whisper small int8 (GPU), streaming transcription
+- [x] P4-05 (M) TTS (Kokoro/Piper) with sentence streaming
+- [x] P4-06 (M) Playback controller (queue, stop, flush)
 - [ ] P4-07 (L) Voice loop wiring: wake → STT → orchestrator → TTS
 - [ ] P4-08 (S) Architecture test: no subagent imports audio modules
 - [ ] P4-09 (M) (E) Record 100 wake clips + 1 hr ambient; FA/miss script

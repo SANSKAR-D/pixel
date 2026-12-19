@@ -21,6 +21,24 @@ memory:
   embedding_model: "nomic-embed-text"
   ollama_url: "http://127.0.0.1:11434"
 
+voice:
+  sample_rate: 16000
+  channels: 1
+  frame_ms: 32
+  input_device: null
+  output_device: null
+  vad_threshold: 0.5
+  min_speech_ms: 150
+  silence_ms: 600
+  max_utterance_ms: 15000
+  wakeword_model: "models/wakeword/Pixel.onnx"
+  wakeword_threshold: 0.5
+  wakeword_cooldown_ms: 1500
+  stt_model: "small"
+  stt_device: "cuda"
+  stt_compute_type: "int8"
+  tts_mode: brief
+
 policy:
   tiers:
     code_task_status: T0
