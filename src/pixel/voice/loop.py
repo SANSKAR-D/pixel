@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import re
 import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
@@ -16,7 +17,10 @@ from google.genai import types
 
 from pixel.config import PixelConfig, load_config
 
+from .aec import EchoCanceller, PlaybackReferenceBuffer
+from .anc import NoiseSuppressor
 from .audio import AudioInput
+from .bargein import BargeInController, BargeInEvent
 from .playback import PlaybackController
 from .stt import SpeechToText
 from .tts import TextToSpeech, TtsMode, split_sentences, to_spoken_summary
@@ -26,6 +30,22 @@ from .wakeword import WakeWordListener
 VoiceLoopState = Literal["IDLE_WAKE", "LISTENING", "THINKING", "SPEAKING"]
 TextResponder = Callable[[str], Awaitable[str] | str]
 CaptionCallback = Callable[[str, str], None]
+
+
+def strip_stop_keyword(transcript: str, stop_keywords: Sequence[str]) -> tuple[str, bool]:
+    """Strip a trailing stop keyword (e.g. 'done', 'go') and return `(cleaned, matched)`."""
+    text = transcript.strip()
+    if not text or not stop_keywords:
+        return text, False
+    escaped = "|".join(re.escape(k.strip()) for k in stop_keywords if k.strip())
+    if not escaped:
+        return text, False
+    pattern = rf"(?:^|\s+)(?:{escaped})[\s.!?,]*$"
+    match = re.search(pattern, text, flags=re.IGNORECASE)
+    if not match:
+        return text, False
+    cleaned = text[: match.start()].strip(" ,.;:-")
+    return cleaned, True
 
 
 def create_orchestrator_responder(
@@ -79,11 +99,19 @@ class VoiceLoop:
         responder: TextResponder,
         tts: TextToSpeech | None = None,
         playback: PlaybackController | None = None,
+        anc: NoiseSuppressor | None = None,
+        aec: EchoCanceller | None = None,
+        aec_reference: PlaybackReferenceBuffer | None = None,
+        barge_in: BargeInController | None = None,
+        sample_rate: int = 16_000,
         tts_mode: TtsMode = "brief",
         on_caption: CaptionCallback | None = None,
         on_wake: Callable[[], None] | None = None,
+        on_barge_in: Callable[[BargeInEvent], None] | None = None,
         listen_timeout_s: float = 10.0,
         require_wake_word: bool = True,
+        stop_keywords: Sequence[str] = ("done",),
+        keyword_check_silence_ms: float = 500.0,
     ) -> None:
         self.wake_listener = wake_listener
         self.endpointer = endpointer
@@ -91,14 +119,23 @@ class VoiceLoop:
         self.responder = responder
         self.tts = tts
         self.playback = playback
+        self.anc = anc
+        self.aec = aec
+        self.aec_reference = aec_reference
+        self.barge_in = barge_in
+        self.sample_rate = sample_rate
         self.tts_mode: TtsMode = tts_mode
         self.on_caption = on_caption
         self.on_wake = on_wake
+        self.on_barge_in = on_barge_in
         self.listen_timeout_s = listen_timeout_s
         self.require_wake_word = require_wake_word
+        self.stop_keywords = tuple(k.strip().lower() for k in stop_keywords if k.strip())
+        self.keyword_check_silence_ms = keyword_check_silence_ms
 
         self.state: VoiceLoopState = "IDLE_WAKE" if require_wake_word else "LISTENING"
         self._listen_started_at = 0.0
+        self._keyword_checked_for_pause = False
         self._stop_event = threading.Event()
 
     def _call_responder(self, transcript: str) -> str:
@@ -108,7 +145,8 @@ class VoiceLoop:
         return str(res)
 
     def _handle_utterance(self, audio: Sequence[float]) -> str | None:
-        transcript = self.stt.transcribe(audio).strip()
+        raw_transcript = self.stt.transcribe(audio).strip()
+        transcript, _ = strip_stop_keyword(raw_transcript, self.stop_keywords)
         if not transcript:
             self.state = "IDLE_WAKE" if self.require_wake_word else "LISTENING"
             return None
@@ -124,6 +162,9 @@ class VoiceLoop:
             for sentence in split_sentences(spoken):
                 samples, sr = self.tts.synthesize(sentence)
                 self.playback.enqueue(samples, sample_rate=sr)
+            if self.barge_in is not None and spoken.strip():
+                self.barge_in.reset()
+                return reply
 
         self.state = "IDLE_WAKE" if self.require_wake_word else "LISTENING"
         return reply
@@ -136,6 +177,15 @@ class VoiceLoop:
     ) -> str | None:
         """Process one audio frame; return the assistant's reply if an utterance finished."""
         ts = time.monotonic() if now is None else now
+        if self.anc is not None:
+            samples = self.anc.suppress(samples, sample_rate=self.sample_rate)
+        if self.aec is not None:
+            ref = (
+                self.aec_reference.pop_frame(len(samples))
+                if self.aec_reference is not None
+                else None
+            )
+            samples = self.aec.cancel(samples, ref, sample_rate=self.sample_rate)
 
         if self.state == "IDLE_WAKE":
             if self.wake_listener is None:
@@ -163,7 +213,44 @@ class VoiceLoop:
 
             for ev in self.endpointer.process_frame(samples):
                 if ev.type == "speech_end":
+                    self._keyword_checked_for_pause = False
                     return self._handle_utterance(ev.audio)
+
+            if self.endpointer.is_speaking and self.stop_keywords:
+                if self.endpointer.silence_ms_elapsed == 0.0:
+                    self._keyword_checked_for_pause = False
+                elif (
+                    not self._keyword_checked_for_pause
+                    and self.endpointer.silence_ms_elapsed >= self.keyword_check_silence_ms
+                ):
+                    self._keyword_checked_for_pause = True
+                    tail = self.endpointer.utterance_tail(int(1.5 * self.sample_rate))
+                    if tail:
+                        tail_text = self.stt.transcribe(tail, sample_rate=self.sample_rate)
+                        _, matched = strip_stop_keyword(tail_text, self.stop_keywords)
+                        if matched:
+                            done_ev = self.endpointer.finalize()
+                            self._keyword_checked_for_pause = False
+                            if done_ev is not None:
+                                return self._handle_utterance(done_ev.audio)
+        elif self.state == "SPEAKING":
+            if self.barge_in is not None:
+                barge = self.barge_in.process_frame(samples, sample_rate=self.sample_rate)
+                if barge is not None and barge.triggered:
+                    self.endpointer.reset()
+                    # Seed endpointer with the owner's interrupt speech so first words aren't lost.
+                    frame_len = max(1, len(samples))
+                    for i in range(0, len(barge.buffered_audio), frame_len):
+                        self.endpointer.process_frame(barge.buffered_audio[i : i + frame_len])
+                    self.state = "LISTENING"
+                    self._listen_started_at = ts
+                    if self.on_barge_in is not None:
+                        self.on_barge_in(barge)
+                    return None
+            if self.playback is None or (
+                not self.playback.is_playing and self.playback.pending_count == 0
+            ):
+                self.state = "IDLE_WAKE" if self.require_wake_word else "LISTENING"
         return None
 
     def run(self, mic: AudioInput, *, read_timeout: float = 0.2) -> None:

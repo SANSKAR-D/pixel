@@ -1,0 +1,61 @@
+{
+  "total_phrases": 10,
+  "snr_db": 12.0,
+  "quiet_wer": 0.0633,
+  "noise_anc_wer": 0.0758,
+  "wer_delta": 0.0125,
+  "max_delta": 0.05,
+  "passed": true,
+  "results": [
+    {
+      "id": "wer-01",
+      "quiet_wer": 0.0,
+      "noise_anc_wer": 0.0
+    },
+    {
+      "id": "wer-02",
+      "quiet_wer": 0.0,
+      "noise_anc_wer": 0.0
+    },
+    {
+      "id": "wer-03",
+      "quiet_wer": 0.1111,
+      "noise_anc_wer": 0.1111
+    },
+    {
+      "id": "wer-04",
+      "quiet_wer": 0.125,
+      "noise_anc_wer": 0.25
+    },
+    {
+      "id": "wer-05",
+      "quiet_wer": 0.2857,
+      "noise_anc_wer": 0.2857
+    },
+    {
+      "id": "wer-06",
+      "quiet_wer": 0.0,
+      "noise_anc_wer": 0.0
+    },
+    {
+      "id": "wer-07",
+      "quiet_wer": 0.0,
+      "noise_anc_wer": 0.0
+    },
+    {
+      "id": "wer-08",
+      "quiet_wer": 0.0,
+      "noise_anc_wer": 0.0
+    },
+    {
+      "id": "wer-09",
+      "quiet_wer": 0.0,
+      "noise_anc_wer": 0.0
+    },
+    {
+      "id": "wer-10",
+      "quiet_wer": 0.1111,
+      "noise_anc_wer": 0.1111
+    }
+  ]
+}

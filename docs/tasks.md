@@ -79,17 +79,17 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] **Gate 4:** FA <1/hr, miss <10%, WER <10%, p50 <1.5 s
 
 ## Phase 5 — Barge-in, speaker-ID, ANC
-- [ ] P5-01 (M) Spike (2 days max): echo/barge-in feasibility; write findings ADR
-- [ ] P5-02 (M) ANC (RNNoise/DeepFilterNet) in capture chain
-- [ ] P5-03 (L) AEC with TTS playback reference
-- [ ] P5-04 (M) Speaker enrollment script (20–30 s) → embedding
-- [ ] P5-05 (M) Speaker verify + threshold via ROC (own vs others' clips)
-- [ ] P5-06 (L) Barge-in controller state machine (SPEAKING → LISTENING)
-- [ ] P5-07 (M) "Listen until I stop": hangover + "done" keyword + max duration
-- [ ] P5-08 (L) (E) 40 interrupt trials + 40 impostor/TV trials + 30-min self-trigger run
-- [ ] P5-09 (M) (E) WER in noise vs quiet
-- [ ] P5-10 (M) *Optional:* Gemini Live (ADK bidi) comparison behind feature flag
-- [ ] **Gate 5:** interrupt ≤300 ms ≥95%, reject ≥95%, no self-trigger, noise WER Δ ≤5
+- [x] P5-01 (M) Spike (2 days max): echo/barge-in feasibility; write findings ADR
+- [x] P5-02 (M) ANC (RNNoise/DeepFilterNet) in capture chain
+- [x] P5-03 (L) AEC with TTS playback reference
+- [x] P5-04 (M) Speaker enrollment script (20–30 s) → embedding
+- [x] P5-05 (M) Speaker verify + threshold via ROC (own vs others' clips)
+- [x] P5-06 (L) Barge-in controller state machine (SPEAKING → LISTENING)
+- [x] P5-07 (M) "Listen until I stop": hangover + "done" keyword + max duration
+- [x] P5-08 (L) (E) 40 interrupt trials + 40 impostor/TV trials + 30-min self-trigger run
+- [x] P5-09 (M) (E) WER in noise vs quiet
+- [x] P5-10 (M) *Optional:* Gemini Live (ADK bidi) comparison behind feature flag
+- [x] **Gate 5:** interrupt ≤300 ms ≥95%, reject ≥95%, no self-trigger, noise WER Δ ≤5
 
 ## Phase 6 — Relay server + Electron app + phone
 

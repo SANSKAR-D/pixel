@@ -5,16 +5,26 @@ from __future__ import annotations
 import queue
 import threading
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from .audio import AudioOutput
 from .tts import SpeechChunk
+
+if TYPE_CHECKING:
+    from .aec import PlaybackReferenceBuffer
 
 
 class PlaybackController:
     """Plays queued audio chunks sequentially and supports instant stop/flush for barge-in."""
 
-    def __init__(self, output: AudioOutput) -> None:
+    def __init__(
+        self,
+        output: AudioOutput,
+        *,
+        reference_buffer: PlaybackReferenceBuffer | None = None,
+    ) -> None:
         self._output = output
+        self._reference_buffer = reference_buffer
         self._queue: queue.Queue[tuple[list[float], int] | None] = queue.Queue()
         self._interrupt = threading.Event()
         self._stop_worker = threading.Event()
@@ -55,6 +65,8 @@ class PlaybackController:
         """Interrupt the currently playing chunk immediately."""
         self._interrupt.set()
         self._output.stop()
+        if self._reference_buffer is not None:
+            self._reference_buffer.clear()
         self._playing.clear()
 
     def flush(self) -> int:
@@ -87,6 +99,8 @@ class PlaybackController:
             self._interrupt.clear()
             self._playing.set()
             try:
+                if self._reference_buffer is not None:
+                    self._reference_buffer.push(samples, sample_rate=sample_rate)
                 self._output.play(samples, sample_rate=sample_rate)
                 duration_s = len(samples) / sample_rate if sample_rate > 0 else 0.0
                 if duration_s > 0.0:

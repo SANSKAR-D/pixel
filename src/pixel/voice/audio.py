@@ -182,4 +182,9 @@ class SoundDeviceOutput:
 
     def stop(self) -> None:
         sd = _load_sounddevice(self._sd_module)
+        if hasattr(sd, "get_stream"):
+            try:
+                sd.get_stream().abort()
+            except Exception:
+                pass
         sd.stop()

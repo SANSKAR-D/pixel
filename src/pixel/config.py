@@ -52,7 +52,7 @@ class VoiceConfig(BaseModel):
     vad_threshold: float = 0.5
     min_speech_ms: int = 150
     silence_ms: int = 600
-    max_utterance_ms: int = 15_000
+    max_utterance_ms: int = 30_000
     wakeword_model: str = "models/wakeword/Pixel.onnx"
     wakeword_threshold: float = 0.15
     wakeword_cooldown_ms: int = 1500
@@ -60,6 +60,20 @@ class VoiceConfig(BaseModel):
     stt_device: str = "cuda"
     stt_compute_type: str = "int8"
     tts_mode: Literal["brief", "full", "mute"] = "brief"
+    anc_enabled: bool = True
+    anc_backend: Literal["spectral", "rnnoise", "none"] = "spectral"
+    aec_enabled: bool = True
+    aec_taps: int = 128
+    aec_mu: float = 0.5
+    speaker_embedding_path: str = "~/.pixel/speaker/owner.npy"
+    speaker_model_path: str | None = None
+    speaker_verify_threshold: float = 0.65
+    barge_in_enabled: bool = True
+    barge_in_min_speech_ms: int = 150
+    hangover_ms: int = 1200
+    stop_keywords: list[str] = Field(default_factory=lambda: ["done"])
+    gemini_live_enabled: bool = False
+    gemini_live_model: str = "gemini-2.5-flash-native-audio-preview-12-2025"
 
 
 RiskTier = Literal["T0", "T1", "T2"]

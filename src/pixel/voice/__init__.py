@@ -1,5 +1,19 @@
 """Pixel local voice pipeline package."""
 
+from .aec import (
+    EchoCanceller,
+    NlmsEchoCanceller,
+    PlaybackReferenceBuffer,
+    create_echo_canceller,
+)
+from .anc import (
+    AncBackend,
+    NoiseSuppressedInput,
+    NoiseSuppressor,
+    RNNoiseSuppressor,
+    SpectralNoiseSuppressor,
+    create_noise_suppressor,
+)
 from .audio import (
     AudioDevice,
     AudioInput,
@@ -9,8 +23,36 @@ from .audio import (
     list_audio_devices,
     select_audio_device,
 )
-from .loop import VoiceLoop, VoiceLoopState, create_orchestrator_responder
+from .bargein import BargeInController, BargeInEvent
+from .gemini_live import (
+    GeminiLiveClient,
+    GeminiLiveResult,
+    compare_local_vs_live,
+    create_gemini_live_client,
+    float32_to_pcm16_bytes,
+)
+from .loop import (
+    VoiceLoop,
+    VoiceLoopState,
+    create_orchestrator_responder,
+    strip_stop_keyword,
+)
 from .playback import PlaybackController
+from .speaker import (
+    DEFAULT_SPEAKER_PATH,
+    OnnxSpeakerEmbedder,
+    RocTuningResult,
+    SpeakerEmbedder,
+    SpeakerVerificationResult,
+    SpeakerVerifier,
+    SpectralSpeakerEmbedder,
+    compute_log_mel,
+    cosine_similarity,
+    create_speaker_embedder,
+    enroll_speaker,
+    load_speaker_embedding,
+    tune_speaker_threshold,
+)
 from .stt import FasterWhisperSTT, SpeechToText, TranscriptSegment
 from .tts import (
     KokoroTTS,
@@ -33,20 +75,39 @@ from .wakeword import (
 )
 
 __all__ = [
+    "AncBackend",
     "AudioDevice",
     "AudioInput",
     "AudioOutput",
+    "BargeInController",
+    "BargeInEvent",
+    "DEFAULT_SPEAKER_PATH",
     "DEFAULT_WAKEWORD_MODEL",
+    "EchoCanceller",
     "Endpointer",
     "EnergyVad",
     "FasterWhisperSTT",
+    "GeminiLiveClient",
+    "GeminiLiveResult",
     "KokoroTTS",
+    "NlmsEchoCanceller",
+    "NoiseSuppressedInput",
+    "NoiseSuppressor",
+    "OnnxSpeakerEmbedder",
     "OpenWakeWordDetector",
     "PiperTTS",
     "PlaybackController",
+    "PlaybackReferenceBuffer",
+    "RNNoiseSuppressor",
+    "RocTuningResult",
     "SileroVad",
     "SoundDeviceInput",
     "SoundDeviceOutput",
+    "SpeakerEmbedder",
+    "SpeakerVerificationResult",
+    "SpeakerVerifier",
+    "SpectralNoiseSuppressor",
+    "SpectralSpeakerEmbedder",
     "SpeechChunk",
     "SpeechToText",
     "TextToSpeech",
@@ -61,10 +122,22 @@ __all__ = [
     "WakeWordEvent",
     "WakeWordListener",
     "clean_for_speech",
+    "compare_local_vs_live",
+    "compute_log_mel",
+    "cosine_similarity",
+    "create_echo_canceller",
+    "create_gemini_live_client",
+    "create_noise_suppressor",
     "create_orchestrator_responder",
+    "create_speaker_embedder",
+    "enroll_speaker",
+    "float32_to_pcm16_bytes",
     "list_audio_devices",
+    "load_speaker_embedding",
     "select_audio_device",
     "split_sentences",
+    "strip_stop_keyword",
     "to_spoken_summary",
+    "tune_speaker_threshold",
     "tune_wakeword_threshold",
 ]

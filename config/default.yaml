@@ -30,7 +30,7 @@ voice:
   vad_threshold: 0.5
   min_speech_ms: 150
   silence_ms: 600
-  max_utterance_ms: 15000
+  max_utterance_ms: 30000
   wakeword_model: "models/wakeword/Pixel.onnx"
   wakeword_threshold: 0.15
   wakeword_cooldown_ms: 1500
@@ -38,6 +38,21 @@ voice:
   stt_device: "cuda"
   stt_compute_type: "int8"
   tts_mode: brief
+  anc_enabled: true
+  anc_backend: "spectral"
+  aec_enabled: true
+  aec_taps: 128
+  aec_mu: 0.5
+  speaker_embedding_path: "~/.pixel/speaker/owner.npy"
+  speaker_model_path: null
+  speaker_verify_threshold: 0.65
+  barge_in_enabled: true
+  barge_in_min_speech_ms: 150
+  hangover_ms: 1200
+  stop_keywords:
+    - "done"
+  gemini_live_enabled: false
+  gemini_live_model: "gemini-2.5-flash-native-audio-preview-12-2025"
 
 policy:
   tiers:

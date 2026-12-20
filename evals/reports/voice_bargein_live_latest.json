@@ -1,0 +1,12 @@
+{
+  "mode": "live",
+  "interrupt_trials": 5,
+  "interrupt_within_300ms": 5,
+  "interrupt_within_300ms_rate": 1.0,
+  "mean_interrupt_ms": 200.22,
+  "impostor_trials": 5,
+  "impostor_rejected": 5,
+  "impostor_reject_rate": 1.0,
+  "self_trigger_minutes": 0.5,
+  "self_triggers": 0
+}

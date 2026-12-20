@@ -1,0 +1,11 @@
+{
+  "interrupt_trials": 20,
+  "interrupt_within_300ms": 20,
+  "interrupt_within_300ms_rate": 1.0,
+  "mean_interrupt_ms": 160.49,
+  "impostor_trials": 20,
+  "impostor_rejected": 20,
+  "impostor_reject_rate": 1.0,
+  "self_trigger_minutes": 2.0,
+  "self_triggers": 0
+}

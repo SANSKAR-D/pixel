@@ -37,7 +37,7 @@ class EnergyVad:
         self.scale = scale
 
     def probability(self, samples: Sequence[float]) -> float:
-        if not samples:
+        if len(samples) == 0:
             return 0.0
         rms = math.sqrt(sum(s * s for s in samples) / len(samples))
         if rms <= 0.0:
@@ -141,6 +141,35 @@ class Endpointer:
     @property
     def is_speaking(self) -> bool:
         return self._speaking
+
+    @property
+    def silence_ms_elapsed(self) -> float:
+        return self._silence_ms
+
+    def utterance_tail(self, max_samples: int) -> list[float]:
+        """Return up to the last `max_samples` of the active utterance."""
+        if max_samples <= 0 or not self._utterance:
+            return []
+        return list(self._utterance[-max_samples:])
+
+    def finalize(self) -> VadEvent | None:
+        """Force-complete the active utterance and emit `speech_end`."""
+        if not self._speaking:
+            return None
+        full_audio = list(self._utterance)
+        total_ms = (len(full_audio) / self.sample_rate) * 1000.0 if self.sample_rate > 0 else 0.0
+        self._speaking = False
+        self._utterance.clear()
+        self._pending_speech.clear()
+        self._speech_ms = 0.0
+        self._silence_ms = 0.0
+        self.detector.reset()
+        return VadEvent(
+            type="speech_end",
+            audio=full_audio,
+            speech_prob=0.0,
+            duration_ms=total_ms,
+        )
 
     def _frame_ms(self, samples: Sequence[float]) -> float:
         return (len(samples) / self.sample_rate) * 1000.0 if self.sample_rate > 0 else 0.0
