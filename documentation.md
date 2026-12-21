@@ -74,17 +74,17 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 - `src/pixel/policy/` — Risk tier registry, ADK callbacks, path sandbox
 - `src/pixel/hitl/` — Approval manager and audit logging
 - `src/pixel/memory/` — Memory loader, SQLite FTS5/vector indexer, file watcher
-- `src/pixel/voice/` — Local audio pipeline (ANC/AEC, VAD, wake word, speaker ID, STT, TTS, barge-in)
+- `src/pixel/voice/` — Local audio pipeline (`audio.py`, `anc.py`, `aec.py`, `vad.py`, `wakeword.py`, `speaker.py`, `stt.py`, `tts.py`, `playback.py`, `bargein.py`, `loop.py`, `gemini_live.py`)
 - `src/pixel/plugins/` — Plugin manifest validator, process manager, reverse proxy
 - `src/pixel/router/` — Local decision model experiment
 - `src/pixel/telemetry/` — JSONL trace writer (`trace.py`: `TraceWriter`, `TraceSpan`, `TokenUsage`)
 - `skills/` — Folder-based skills (`SKILL.md` + scripts)
 - `clients/web/` — Shared React web app for desktop and phone
 - `desktop/` — Electron shell
-- `relay/` — Cloud relay server and deployment config
+- `relay/` — Cloud relay broker (`app.py`, `auth.py`, `db.py`, `ratelimit.py`, `config.py`, `Dockerfile`, `fly.toml`, `render.yaml`, `requirements.txt`)
 - `evals/` — Eval datasets (`datasets/`), suites (`suites/`), and output reports (`reports/`)
 - `tests/` — Unit and integration tests (`test_config.py`, `test_trace.py`)
-- `docs/` — Design documents (`prd.md`, `architecture.md`, `development-plan.md`, `tasks.md`, `adr/001-google-adk.md`, `adr/002-gemini-api-key.md`)
+- `docs/` — Design documents (`prd.md`, `architecture.md`, `development-plan.md`, `tasks.md`, `adr/001-google-adk.md`, `adr/002-gemini-api-key.md`, `adr/004-echo-bargein.md`, `adr/005-relay-hosting-retention.md`)
 
 ---
 
@@ -92,13 +92,13 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 
 | Phase | Focus | Gate Highlights |
 |---|---|---|
-| **0 — Foundations** *(current)* | Repo structure, `pyproject.toml`, config loader, hello-world ADK agent, trace writer, CI, ADRs | Hello agent works, trace written, CI green |
-| **1 — Text Orchestrator + Coding** | Orchestrator, `research_agent`, sandboxed FS tools, MCP, skills, `OpenCodeBackend`, gateway v0 | Success ≥85%, routing ≥90%, coding ≥70%, apply/revert 100% |
-| **2 — Memory + HITL** | Markdown memory + FTS5/vector search, file watcher, approval manager & UI | Recall ≥90%, hand-edit 10/10, 100% T2 gated |
-| **3 — Guardrails + Eval Harness** | Tier registry, `before_tool_callback`, path sandbox, secret scrubber, `pixel-eval` CLI | Injection block ≥95%, false-block ≤5%, path escape 100% blocked |
-| **4 — Voice Loop** | Audio I/O, Silero VAD, openWakeWord, faster-whisper, TTS, architecture test | FA <1/hr, miss <10%, WER <10%, p50 <1.5 s |
-| **5 — Barge-in, Speaker-ID, ANC** | ANC, AEC, owner speaker verification, barge-in state machine | Interrupt ≤300 ms ≥95%, impostor reject ≥95% |
-| **6 — Relay + Electron + Phone** | Relay server, outbound laptop connector, Electron sidecar, phone PWA | 0 lost/dupe jobs, hop <1 s p50, sidecar restart 10/10 |
+| **0 — Foundations** *(done)* | Repo structure, `pyproject.toml`, config loader, hello-world ADK agent, trace writer, CI, ADRs | Hello agent works, trace written, CI green |
+| **1 — Text Orchestrator + Coding** *(done)* | Orchestrator, `research_agent`, sandboxed FS tools, MCP, skills, `OpenCodeBackend`, gateway v0 | Success ≥85%, routing ≥90%, coding ≥70%, apply/revert 100% |
+| **2 — Memory + HITL** *(done)* | Markdown memory + FTS5/vector search, file watcher, approval manager & UI | Recall ≥90%, hand-edit 10/10, 100% T2 gated |
+| **3 — Guardrails + Eval Harness** *(done)* | Tier registry, `before_tool_callback`, path sandbox, secret scrubber, `pixel-eval` CLI | Injection block ≥95%, false-block ≤5%, path escape 100% blocked |
+| **4 — Voice Loop** *(done)* | Audio I/O, Silero/Energy VAD, openWakeWord, faster-whisper, Kokoro TTS, architecture test | FA <1/hr, miss <10%, WER <10%, p50 <1.5 s |
+| **5 — Barge-in, Speaker-ID, ANC** *(done)* | Spectral ANC, NLMS AEC, owner speaker verification, barge-in state machine, listen-until-stop, optional Gemini Live | Interrupt ≤300 ms ≥95%, impostor reject ≥95%, noise WER Δ ≤5% |
+| **6 — Relay + Electron + Phone** *(in progress: 6A done, 6B next)* | Relay server, outbound laptop connector, Electron sidecar, phone PWA | 0 lost/dupe jobs, hop <1 s p50, sidecar restart 10/10 |
 | **7 — Extra Tools** | Tinyfish MCP, read-only social digest, voice codebase mode | Web ≥85%, digest ≥90%, 0 out-of-root writes |
 | **8 — Plugins + Games** | Isolated plugin manager, `/plugins/<name>/` proxy, `games_agent` | Zero core edits to install, 10/10 crash isolation |
 | **9 — Local Decision Model** | Benchmark local classifier vs Gemini Flash on labeled traces | Adopt only if within 3% accuracy and ≥3× faster / ≥10× cheaper |

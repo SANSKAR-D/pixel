@@ -2,7 +2,7 @@
 
 A voice-first, multi-agent personal assistant that runs on your laptop (host) and your phone (client).
 
-> **Status:** Phase 0 complete (**Gate 0** passed); ready for Phase 1 (Text orchestrator core + `opencode`).
+> **Status:** Phases 0–5 complete (**Gate 5** passed); Phase 6A Relay server (`P6-01`–`P6-08`) complete.
 
 ## Overview
 
@@ -33,17 +33,26 @@ pixel/
     policy/                # Risk tiers, guardrail callbacks, path sandbox
     hitl/                  # Human-in-the-loop approval manager
     memory/                # Markdown memory service, indexer, file watcher
-    voice/                 # ANC, VAD, wake word, speaker ID, STT, TTS, barge-in
+    voice/                 # ANC, AEC, VAD, wake word, speaker ID, STT, TTS, barge-in, Gemini Live
     plugins/               # Isolated mini-game / mini-site plugin manager & proxy
     router/                # Local decision model (Phase 9 experiment)
     telemetry/             # Trace writer (trace.py -> JSONL) and observability
   skills/                  # On-demand folder-based skills (SKILL.md)
   clients/web/             # Shared React app (desktop + phone)
   desktop/                 # Electron shell (main process, tray, hotkeys)
-  relay/                   # Relay server (FastAPI) + deploy config
+  relay/                   # Relay server (app.py, auth.py, db.py, ratelimit.py, config.py) + Dockerfile, fly.toml, render.yaml
   evals/                   # Eval datasets, suites, and reports
   tests/                   # Automated tests
-  docs/                    # PRD, architecture, development plan, tasks, ADRs (001, 002)
+  docs/                    # PRD, architecture, development plan, tasks, ADRs (001-005)
+```
+
+## Voice & Eval Commands (Phase 4–5)
+
+```bash
+uv run --offline --no-sync python -m pixel.voice.speaker --duration 25   # Enroll owner voiceprint
+uv run --offline --no-sync python -m pixel.voice.speaker --verify        # Verify owner vs impostor
+uv run --offline --no-sync python -m evals.suites.voice_bargein         # Gate 5 barge-in/reject/soak eval
+uv run --offline --no-sync python -m evals.suites.voice_noise_wer       # Gate 5 WER in noise vs quiet
 ```
 
 ## Documentation

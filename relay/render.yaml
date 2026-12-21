@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: pixel-relay
+    runtime: docker
+    plan: free
+    dockerfilePath: ./relay/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: RELAY_DATA_DIR
+        value: /tmp/relay_data
+      - key: RELAY_JWT_SECRET
+        generateValue: true
+      - key: RELAY_DB_URL
+        sync: false
+      - key: RELAY_SWEEP_INTERVAL_SECONDS
+        value: "300"

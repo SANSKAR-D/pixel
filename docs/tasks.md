@@ -94,14 +94,14 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 ## Phase 6 — Relay server + Electron app + phone
 
 **6A Relay server**
-- [ ] P6-01 (M) Relay FastAPI skeleton + DB (SQLite → Postgres-ready) + `relay/` deploy config
-- [ ] P6-02 (M) Device pairing (one-time code → per-device key), JWT auth, revoke endpoint
-- [ ] P6-03 (M) Job table + state machine (`queued/delivered/running/done/failed/expired`) + TTL sweeper
-- [ ] P6-04 (L) WebSockets `/ws/phone` and `/ws/host`; heartbeat presence
-- [ ] P6-05 (M) Event fan-out with `event_id` and resume-from-last
-- [ ] P6-06 (M) Blob upload/download for photos/audio; delete on ack/TTL
-- [ ] P6-07 (M) Deploy to hosting with TLS + domain; rate limiting
-- [ ] P6-08 (S) ADR: hosting choice, retention policy
+- [x] P6-01 (M) Relay FastAPI skeleton + DB (SQLite → Postgres-ready) + `relay/` deploy config
+- [x] P6-02 (M) Device pairing (one-time code → per-device key), JWT auth, revoke endpoint
+- [x] P6-03 (M) Job table + state machine (`queued/delivered/running/done/failed/expired`) + TTL sweeper
+- [x] P6-04 (L) WebSockets `/ws/phone` and `/ws/host`; heartbeat presence
+- [x] P6-05 (M) Event fan-out with `event_id` and resume-from-last
+- [x] P6-06 (M) Blob upload/download for photos/audio; delete on ack/TTL
+- [x] P6-07 (M) Deploy to hosting with TLS + domain; rate limiting
+- [x] P6-08 (S) ADR: hosting choice, retention policy
 
 **6B Laptop connector**
 - [ ] P6-09 (L) Relay client in core: outbound WSS, backoff reconnect, pull queued jobs
