@@ -54,6 +54,16 @@ voice:
   gemini_live_enabled: false
   gemini_live_model: "gemini-2.5-flash-native-audio-preview-12-2025"
 
+relay:
+  enabled: false
+  url: ""
+  device_id: ""
+  device_key: ""
+  heartbeat_interval_seconds: 5.0
+  reconnect_base_seconds: 1.0
+  reconnect_max_seconds: 30.0
+  state_db_path: "~/.pixel/relay_state.db"
+
 policy:
   tiers:
     code_task_status: T0

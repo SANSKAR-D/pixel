@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hmac
 import json
+import os
 import uuid
 from pathlib import Path
 from typing import Any
@@ -103,6 +105,17 @@ def create_app(
 
     @app.websocket("/ws/session")
     async def ws_session(websocket: WebSocket) -> None:
+        expected_token = os.environ.get("PIXEL_LOCAL_TOKEN")
+        if expected_token:
+            provided = websocket.query_params.get("token", "")
+            if not provided:
+                auth = websocket.headers.get("authorization", "")
+                if auth.lower().startswith("bearer "):
+                    provided = auth.split(" ", 1)[1].strip()
+            if not provided or not hmac.compare_digest(provided, expected_token):
+                await websocket.close(code=4001, reason="Invalid local token")
+                return
+
         await websocket.accept()
         active_ws.add(websocket)
         default_session_id = f"ws-{uuid.uuid4().hex[:8]}"
@@ -190,3 +203,10 @@ def run_gateway(config: PixelConfig | None = None, *, port: int = 8000) -> None:
     if cfg.app.host not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError(f"Gateway must bind to loopback only, got {cfg.app.host!r}")
     uvicorn.run(create_app(config=cfg), host=cfg.app.host, port=port)
+
+
+if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    run_gateway(port=int(os.environ.get("PIXEL_GATEWAY_PORT", "8000")))

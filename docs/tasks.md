@@ -104,17 +104,17 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] P6-08 (S) ADR: hosting choice, retention policy
 
 **6B Laptop connector**
-- [ ] P6-09 (L) Relay client in core: outbound WSS, backoff reconnect, pull queued jobs
-- [ ] P6-10 (M) Idempotent job handler (dedupe by `job_id`) → ADK session mapping
-- [ ] P6-11 (M) Stream orchestrator events + approval requests back via relay
-- [ ] P6-12 (S) Bind core to `127.0.0.1` only; test no inbound access
+- [x] P6-09 (L) Relay client in core: outbound WSS, backoff reconnect, pull queued jobs
+- [x] P6-10 (M) Idempotent job handler (dedupe by `job_id`) → ADK session mapping
+- [x] P6-11 (M) Stream orchestrator events + approval requests back via relay
+- [x] P6-12 (S) Bind core to `127.0.0.1` only; test no inbound access
 
 **6C Electron shell**
-- [ ] P6-13 (L) Electron scaffold: main process, load shared React UI
-- [ ] P6-14 (M) Spawn/monitor/restart Python sidecar; clean shutdown; per-launch local token
-- [ ] P6-15 (M) Tray icon, autostart, global push-to-talk hotkey
-- [ ] P6-16 (M) Native notifications for approvals (approve/deny)
-- [ ] P6-17 (M) electron-builder packaging (Windows installer)
+- [x] P6-13 (L) Electron scaffold: main process, load shared React UI
+- [x] P6-14 (M) Spawn/monitor/restart Python sidecar; clean shutdown; per-launch local token
+- [x] P6-15 (M) Tray icon, autostart, global push-to-talk hotkey
+- [x] P6-16 (M) Native notifications for approvals (approve/deny)
+- [x] P6-17 (M) electron-builder packaging (Windows installer)
 
 **6D Phone web app**
 - [ ] P6-18 (L) Shared React app responsive for phone: chat + job status list

@@ -44,8 +44,57 @@
     const form = document.getElementById("form");
     const input = document.getElementById("input");
     const sessionId = "web-" + Math.random().toString(36).slice(2, 10);
-    const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${location.host}/ws/session`);
+    let ws = null;
+
+    async function connectWebSocket() {
+      let wsUrl;
+      if (window.pixelDesktop) {
+        const baseUrl = await window.pixelDesktop.getGatewayUrl();
+        const token = await window.pixelDesktop.getLocalToken();
+        const wsBase = baseUrl.replace(/^http/, "ws");
+        wsUrl = `${wsBase}/ws/session?token=${encodeURIComponent(token)}`;
+      } else {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        wsUrl = `${proto}//${location.host}/ws/session`;
+      }
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => { statusEl.textContent = "Connected"; };
+      ws.onclose = () => {
+        statusEl.textContent = window.pixelDesktop ? "Reconnecting..." : "Disconnected";
+        if (window.pixelDesktop) {
+          setTimeout(connectWebSocket, 1000);
+        }
+      };
+      ws.onmessage = (ev) => {
+        const frame = JSON.parse(ev.data);
+        if (frame.type === "text") {
+          append("msg assistant", frame.text);
+          captionHud.style.display = "block";
+          captionHud.textContent = frame.text;
+        }
+        else if (frame.type === "tool_call") append("meta", `Running ${frame.name}...`);
+        else if (frame.type === "approval_request") {
+          appendApproval(frame);
+          if (window.pixelDesktop && window.pixelDesktop.notifyApproval) {
+            window.pixelDesktop.notifyApproval(frame);
+          }
+        }
+        else if (frame.type === "error") append("meta", `Error: ${frame.error}`);
+      };
+    }
+
+    if (window.pixelDesktop && window.pixelDesktop.onPttToggle) {
+      window.pixelDesktop.onPttToggle(() => input.focus());
+    }
+    if (window.pixelDesktop && window.pixelDesktop.onApprovalDecision) {
+      window.pixelDesktop.onApprovalDecision(({ request_id, decision }) => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "approval_response", request_id, reply: decision }));
+          append("meta", `Approval sent (${request_id}): ${decision}`);
+        }
+      });
+    }
+    connectWebSocket();
 
     function append(cls, text) {
       const el = document.createElement("div");
@@ -101,24 +150,10 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    ws.onopen = () => { statusEl.textContent = "Connected"; };
-    ws.onclose = () => { statusEl.textContent = "Disconnected"; };
-    ws.onmessage = (ev) => {
-      const frame = JSON.parse(ev.data);
-      if (frame.type === "text") {
-        append("msg assistant", frame.text);
-        captionHud.style.display = "block";
-        captionHud.textContent = frame.text;
-      }
-      else if (frame.type === "tool_call") append("meta", `Running ${frame.name}...`);
-      else if (frame.type === "approval_request") appendApproval(frame);
-      else if (frame.type === "error") append("meta", `Error: ${frame.error}`);
-    };
-
     form.onsubmit = (e) => {
       e.preventDefault();
       const text = input.value.trim();
-      if (!text || ws.readyState !== WebSocket.OPEN) return;
+      if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
       append("msg user", text);
       ws.send(JSON.stringify({ type: "message", text, session_id: sessionId }));
       input.value = "";

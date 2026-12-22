@@ -2,7 +2,7 @@
 
 A voice-first, multi-agent personal assistant that runs on your laptop (host) and your phone (client).
 
-> **Status:** Phases 0–5 complete (**Gate 5** passed); Phase 6A Relay server (`P6-01`–`P6-08`) complete.
+> **Status:** Phases 0–5 complete (**Gate 5** passed); Phase 6A, 6B & 6C Electron shell (`P6-01`–`P6-17`) complete.
 
 ## Overview
 
@@ -25,7 +25,7 @@ pixel/
     default.yaml           # Default runtime configuration
   src/pixel/
     config.py              # Pydantic config loader (load_config, PixelConfig)
-    gateway/               # FastAPI, WebSockets, auth, proxy
+    gateway/               # FastAPI (127.0.0.1), WebSockets, outbound relay_client & relay_handler
     agents/                # Orchestrator (orchestrator.py, agent.py) and subagents (research.py)
     tools/                 # Sandboxed filesystem (fs.py), inbox, and memory tools
     coding/                # CodingBackend interface, opencode backend, git worktrees
@@ -39,7 +39,7 @@ pixel/
     telemetry/             # Trace writer (trace.py -> JSONL) and observability
   skills/                  # On-demand folder-based skills (SKILL.md)
   clients/web/             # Shared React app (desktop + phone)
-  desktop/                 # Electron shell (main process, tray, hotkeys)
+  desktop/                 # Electron shell (main.js, preload.js, sidecar.js, tray, hotkeys, electron-builder)
   relay/                   # Relay server (app.py, auth.py, db.py, ratelimit.py, config.py) + Dockerfile, fly.toml, render.yaml
   evals/                   # Eval datasets, suites, and reports
   tests/                   # Automated tests

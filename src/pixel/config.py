@@ -137,6 +137,17 @@ class PolicyConfig(BaseModel):
     )
 
 
+class RelayClientConfig(BaseModel):
+    enabled: bool = False
+    url: str = ""
+    device_id: str = ""
+    device_key: str = ""
+    heartbeat_interval_seconds: float = 5.0
+    reconnect_base_seconds: float = 1.0
+    reconnect_max_seconds: float = 30.0
+    state_db_path: str = "~/.pixel/relay_state.db"
+
+
 class McpServerConfig(BaseModel):
     transport: Literal["stdio", "sse", "streamable_http"]
     enabled: bool = True
@@ -158,6 +169,7 @@ class PixelConfig(BaseModel):
     memory: MemoryConfig = Field(default_factory=MemoryConfig)
     voice: VoiceConfig = Field(default_factory=VoiceConfig)
     policy: PolicyConfig = Field(default_factory=PolicyConfig)
+    relay: RelayClientConfig = Field(default_factory=RelayClientConfig)
     mcp: dict[str, McpServerConfig] = Field(default_factory=dict)
 
 
