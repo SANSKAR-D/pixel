@@ -8,7 +8,8 @@ const DEFAULT_PTT_HOTKEY = "CommandOrControl+Shift+Space";
 function resolveUiTarget({
   devUrl = process.env.PIXEL_UI_URL,
   gatewayUrl = process.env.PIXEL_GATEWAY_URL || DEFAULT_GATEWAY_URL,
-  webDistPath = path.resolve(__dirname, "..", "clients", "web", "dist", "index.html"),
+  webDistPath = path.resolve(__dirname, "..", "clients", "web", "dist", "app.html"),
+  webDistIndexPath = path.resolve(__dirname, "..", "clients", "web", "dist", "index.html"),
   webIndexPath = path.resolve(__dirname, "..", "clients", "web", "index.html"),
   existsSync = fs.existsSync,
 } = {}) {
@@ -17,6 +18,9 @@ function resolveUiTarget({
   }
   if (existsSync(webDistPath)) {
     return { type: "file", target: webDistPath };
+  }
+  if (existsSync(webDistIndexPath)) {
+    return { type: "file", target: webDistIndexPath };
   }
   if (existsSync(webIndexPath)) {
     return { type: "file", target: webIndexPath };

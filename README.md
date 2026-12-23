@@ -2,7 +2,7 @@
 
 A voice-first, multi-agent personal assistant that runs on your laptop (host) and your phone (client).
 
-> **Status:** Phases 0–5 complete (**Gate 5** passed); Phase 6A, 6B & 6C Electron shell (`P6-01`–`P6-17`) complete.
+> **Status:** Phases 0–5 complete (**Gate 5** passed); Phase 6A–6D implemented (**Gate 6** live manual testing pending).
 
 ## Overview
 
@@ -26,8 +26,8 @@ pixel/
   src/pixel/
     config.py              # Pydantic config loader (load_config, PixelConfig)
     gateway/               # FastAPI (127.0.0.1), WebSockets, outbound relay_client & relay_handler
-    agents/                # Orchestrator (orchestrator.py, agent.py) and subagents (research.py)
-    tools/                 # Sandboxed filesystem (fs.py), inbox, and memory tools
+    agents/                # Orchestrator (orchestrator.py, agent.py) and subagents (research, coder, memory, device)
+    tools/                 # Sandboxed filesystem (fs.py), inbox (inbox.py), and memory tools
     coding/                # CodingBackend interface, opencode backend, git worktrees
     mcp/                   # MCP server configs and toolset loader (loader.py)
     policy/                # Risk tiers, guardrail callbacks, path sandbox
@@ -38,7 +38,7 @@ pixel/
     router/                # Local decision model (Phase 9 experiment)
     telemetry/             # Trace writer (trace.py -> JSONL) and observability
   skills/                  # On-demand folder-based skills (SKILL.md)
-  clients/web/             # Shared React app (desktop + phone)
+  clients/web/             # Shared React + Vite app (desktop + phone PWA: chat, jobs, approvals, mic, photo)
   desktop/                 # Electron shell (main.js, preload.js, sidecar.js, tray, hotkeys, electron-builder)
   relay/                   # Relay server (app.py, auth.py, db.py, ratelimit.py, config.py) + Dockerfile, fly.toml, render.yaml
   evals/                   # Eval datasets, suites, and reports

@@ -74,6 +74,9 @@ policy:
     skill_list: T0
     skill_load: T0
     research_agent: T0
+    device_agent: T0
+    inbox_list: T0
+    inbox_describe: T0
     code_task_start: T1
     code_task_send: T1
     code_task_revert: T1
@@ -93,6 +96,7 @@ policy:
       - research_agent
       - coder_agent
       - memory_agent
+      - device_agent
       - skill_list
       - skill_load
       - shell_exec
@@ -114,6 +118,9 @@ policy:
       - mem_edit
       - mem_delete
       - mem_search
+  device_agent:
+      - inbox_list
+      - inbox_describe
 
 mcp:
   tavily:

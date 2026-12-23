@@ -14,6 +14,7 @@ from typing import Any
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -21,6 +22,7 @@ from google.adk.tools import FunctionTool
 from google.genai import types
 
 from pixel.agents.coder import create_coder_tool
+from pixel.agents.device import create_device_tool
 from pixel.agents.memory import create_memory_tool
 from pixel.agents.orchestrator import create_orchestrator
 from pixel.agents.research import create_research_tool
@@ -74,6 +76,7 @@ def create_app(
                 create_research_tool(config=cfg),
                 create_coder_tool(config=cfg, approval_manager=manager),
                 create_memory_tool(config=cfg),
+                create_device_tool(config=cfg),
                 *[FunctionTool(t) for t in create_skill_tools(cfg.paths.skills_dirs)],
                 *[FunctionTool(t) for t in create_t2_tools(allowed_roots=cfg.paths.allowed_roots)],
             ],
@@ -96,12 +99,20 @@ def create_app(
     async def health() -> dict[str, str]:
         return {"status": "ok", "app": cfg.app.name}
 
+    dist_dir = resolved_web_dir / "dist"
+    if (dist_dir / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="web-assets")
+
     @app.get("/", response_class=HTMLResponse)
     async def index() -> HTMLResponse:
-        index_file = resolved_web_dir / "index.html"
-        if not index_file.is_file():
-            return HTMLResponse("<h1>Pixel Gateway</h1>", status_code=200)
-        return HTMLResponse(index_file.read_text(encoding="utf-8"))
+        for candidate in (
+            dist_dir / "app.html",
+            dist_dir / "index.html",
+            resolved_web_dir / "index.html",
+        ):
+            if candidate.is_file():
+                return HTMLResponse(candidate.read_text(encoding="utf-8"))
+        return HTMLResponse("<h1>Pixel Gateway</h1>", status_code=200)
 
     @app.websocket("/ws/session")
     async def ws_session(websocket: WebSocket) -> None:

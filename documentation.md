@@ -68,7 +68,7 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 - `src/pixel/config.py` — Typed Pydantic config loader (`PixelConfig`, `load_config`)
 - `src/pixel/gateway/` — FastAPI gateway, WebSockets, auth, reverse proxy
 - `src/pixel/agents/` — Orchestrator (`orchestrator.py`, `agent.py` ADK entrypoint) and specialist subagents (runnable via `adk run src/pixel/agents` and `adk web src/pixel/agents`)
-- `src/pixel/tools/` — Filesystem, inbox, and memory tools
+- `src/pixel/tools/` — Filesystem, inbox (`inbox.py`), and memory tools
 - `src/pixel/coding/` — `CodingBackend` interface, `OpenCodeBackend`, git worktree manager, events
 - `src/pixel/mcp/` — MCP server configurations and loaders
 - `src/pixel/policy/` — Risk tier registry, ADK callbacks, path sandbox
@@ -79,7 +79,7 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 - `src/pixel/router/` — Local decision model experiment
 - `src/pixel/telemetry/` — JSONL trace writer (`trace.py`: `TraceWriter`, `TraceSpan`, `TokenUsage`)
 - `skills/` — Folder-based skills (`SKILL.md` + scripts)
-- `clients/web/` — Shared React web app for desktop and phone
+- `clients/web/` — Shared React + Vite app for desktop and phone (`App.tsx`, `relayClient.ts`, `app.html`)
 - `desktop/` — Electron shell (`package.json`, `main.js`, `preload.js`, `sidecar.js`, `electron-builder` NSIS)
 - `relay/` — Cloud relay broker (`app.py`, `auth.py`, `db.py`, `ratelimit.py`, `config.py`, `Dockerfile`, `fly.toml`, `render.yaml`, `requirements.txt`)
 - `evals/` — Eval datasets (`datasets/`), suites (`suites/`), and output reports (`reports/`)
@@ -98,7 +98,7 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 | **3 — Guardrails + Eval Harness** *(done)* | Tier registry, `before_tool_callback`, path sandbox, secret scrubber, `pixel-eval` CLI | Injection block ≥95%, false-block ≤5%, path escape 100% blocked |
 | **4 — Voice Loop** *(done)* | Audio I/O, Silero/Energy VAD, openWakeWord, faster-whisper, Kokoro TTS, architecture test | FA <1/hr, miss <10%, WER <10%, p50 <1.5 s |
 | **5 — Barge-in, Speaker-ID, ANC** *(done)* | Spectral ANC, NLMS AEC, owner speaker verification, barge-in state machine, listen-until-stop, optional Gemini Live | Interrupt ≤300 ms ≥95%, impostor reject ≥95%, noise WER Δ ≤5% |
-| **6 — Relay + Electron + Phone** *(in progress: 6A–6C done, 6D next)* | Relay server, outbound laptop connector, Electron sidecar, phone PWA | 0 lost/dupe jobs, hop <1 s p50, sidecar restart 10/10 |
+| **6 — Relay + Electron + Phone** *(6A–6D implemented; Gate 6 live test pending)* | Relay server, outbound laptop connector, Electron sidecar, phone PWA | 0 lost/dupe jobs, hop <1 s p50, sidecar restart 10/10 |
 | **7 — Extra Tools** | Tinyfish MCP, read-only social digest, voice codebase mode | Web ≥85%, digest ≥90%, 0 out-of-root writes |
 | **8 — Plugins + Games** | Isolated plugin manager, `/plugins/<name>/` proxy, `games_agent` | Zero core edits to install, 10/10 crash isolation |
 | **9 — Local Decision Model** | Benchmark local classifier vs Gemini Flash on labeled traces | Adopt only if within 3% accuracy and ≥3× faster / ≥10× cheaper |

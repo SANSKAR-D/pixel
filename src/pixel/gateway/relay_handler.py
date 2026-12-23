@@ -15,6 +15,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from pixel.hitl import ApprovalManager, ApprovalRequest
+from pixel.tools.inbox import save_inbox_attachment
 
 from .relay_client import RelayClient
 
@@ -165,7 +166,9 @@ class RelayJobHandler:
                 audio_bytes = await self.relay_client.download_and_ack_blob(str(audio_ref))
                 text = self.stt(audio_bytes).strip()
             if photo_ref:
-                text = f"{text}\n[photo_ref={photo_ref}]".strip()
+                photo_bytes = await self.relay_client.download_and_ack_blob(str(photo_ref))
+                saved = save_inbox_attachment(f"{photo_ref}.jpg", photo_bytes)
+                text = f"{text}\n[photo_received: saved as {saved.name} in inbox]".strip()
             if not text:
                 raise ValueError("Job has no text or supported attachment")
 

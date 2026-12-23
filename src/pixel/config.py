@@ -95,6 +95,9 @@ DEFAULT_TOOL_TIERS: dict[str, RiskTier] = {
     "mem_edit": "T1",
     "mem_delete": "T1",
     "research_agent": "T0",
+    "device_agent": "T0",
+    "inbox_list": "T0",
+    "inbox_describe": "T0",
     "memory_agent": "T1",
     "coder_agent": "T1",
     "code_task_apply": "T2",
@@ -108,6 +111,7 @@ DEFAULT_AGENT_ALLOWLISTS: dict[str, list[str]] = {
         "research_agent",
         "coder_agent",
         "memory_agent",
+        "device_agent",
         "skill_list",
         "skill_load",
         "shell_exec",
@@ -127,6 +131,7 @@ DEFAULT_AGENT_ALLOWLISTS: dict[str, list[str]] = {
         "fs_patch",
     ],
     "memory_agent": ["mem_add", "mem_edit", "mem_delete", "mem_search"],
+    "device_agent": ["inbox_list", "inbox_describe"],
 }
 
 

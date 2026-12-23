@@ -22,6 +22,7 @@ from fastapi import (
     WebSocketDisconnect,
     status,
 )
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -142,6 +143,13 @@ def create_relay_app(settings: RelaySettings | None = None) -> FastAPI:
             store.close()
 
     app = FastAPI(title="Pixel Relay", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.state.relay_store = store
     app.state.relay_settings = cfg
     app.state.relay_hub = hub

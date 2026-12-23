@@ -117,11 +117,11 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] P6-17 (M) electron-builder packaging (Windows installer)
 
 **6D Phone web app**
-- [ ] P6-18 (L) Shared React app responsive for phone: chat + job status list
-- [ ] P6-19 (M) Approvals UI on phone
-- [ ] P6-20 (L) Tap-to-talk: record → upload as job attachment → laptop STT
-- [ ] P6-21 (M) Camera/gallery picker → upload → `photo_received` → `device_agent` (`inbox_list`, `inbox_describe`)
-- [ ] P6-22 (M) Offline-laptop UX ("queued"), completion notification (web push if feasible)
+- [x] P6-18 (L) Shared React app responsive for phone: chat + job status list
+- [x] P6-19 (M) Approvals UI on phone
+- [x] P6-20 (L) Tap-to-talk: record → upload as job attachment → laptop STT
+- [x] P6-21 (M) Camera/gallery picker → upload → `photo_received` → `device_agent` (`inbox_list`, `inbox_describe`)
+- [x] P6-22 (M) Offline-laptop UX ("queued"), completion notification (web push if feasible)
 - [ ] P6-23 (M) *Optional:* E2E encryption of payloads (key exchanged at pairing)
 
 **Evals**
@@ -191,3 +191,4 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 1. P0-01 → P0-08 (Phase 0)
 2. P1-01 → P1-03 (orchestrator + one subagent, routing test), then P1-08/P1-09 (install opencode + event-streaming spike)
 3. Draft 10 of the 50 `core_tasks` so evals exist early
+agy --conversation=e94287e2-fde5-4dc9-802d-075746604537
