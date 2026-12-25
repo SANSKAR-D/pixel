@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import sqlite3
 import threading
 import time
@@ -17,6 +18,7 @@ from google.genai import types
 from pixel.hitl import ApprovalManager, ApprovalRequest
 from pixel.tools.inbox import save_inbox_attachment
 
+from .e2ee import decrypt_bytes, decrypt_text, encrypt_text
 from .relay_client import RelayClient
 
 
@@ -49,10 +51,12 @@ class RelayJobHandler:
         state_db_path: str | Path = ":memory:",
         app_name: str = "pixel",
         stt: Callable[[bytes], str] | None = None,
+        e2e_key: str = "",
     ) -> None:
         self.relay_client = relay_client
         self.approval_manager = approval_manager
         self.stt = stt
+        self.e2e_key = e2e_key
         self._active_job_id: str | None = None
 
         if runner is not None:
@@ -158,15 +162,21 @@ class RelayJobHandler:
         try:
             await self.relay_client.send_job_status(job_id, "running")
 
-            text = str(job.get("text", "")).strip()
+            text = decrypt_text(str(job.get("text", "")), self.e2e_key).strip()
             audio_ref = job.get("audio_ref")
             photo_ref = job.get("photo_ref")
 
             if not text and audio_ref and self.stt is not None:
-                audio_bytes = await self.relay_client.download_and_ack_blob(str(audio_ref))
-                text = self.stt(audio_bytes).strip()
+                audio_bytes = decrypt_bytes(
+                    await self.relay_client.download_and_ack_blob(str(audio_ref)),
+                    self.e2e_key,
+                )
+                text = (await asyncio.to_thread(self.stt, audio_bytes)).strip()
             if photo_ref:
-                photo_bytes = await self.relay_client.download_and_ack_blob(str(photo_ref))
+                photo_bytes = decrypt_bytes(
+                    await self.relay_client.download_and_ack_blob(str(photo_ref)),
+                    self.e2e_key,
+                )
                 saved = save_inbox_attachment(f"{photo_ref}.jpg", photo_bytes)
                 text = f"{text}\n[photo_received: saved as {saved.name} in inbox]".strip()
             if not text:
@@ -185,10 +195,13 @@ class RelayJobHandler:
                         final_text = str(frame["text"])
 
             self._record_job(job_id, device_id, session_id, "done")
-            await self.relay_client.send_job_status(job_id, "done", result=final_text)
+            out_result = encrypt_text(final_text, self.e2e_key) if self.e2e_key else final_text
+            await self.relay_client.send_job_status(job_id, "done", result=out_result)
+            print(f"[relay] job {job_id} done")
             return True
         except Exception as exc:
             self._record_job(job_id, device_id, session_id, "failed")
+            print(f"[relay] job {job_id} failed: {exc!r}")
             await self.relay_client.send_job_status(job_id, "failed", error=str(exc))
             return True
         finally:

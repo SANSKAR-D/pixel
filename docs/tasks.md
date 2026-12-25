@@ -122,7 +122,7 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] P6-20 (L) Tap-to-talk: record → upload as job attachment → laptop STT
 - [x] P6-21 (M) Camera/gallery picker → upload → `photo_received` → `device_agent` (`inbox_list`, `inbox_describe`)
 - [x] P6-22 (M) Offline-laptop UX ("queued"), completion notification (web push if feasible)
-- [ ] P6-23 (M) *Optional:* E2E encryption of payloads (key exchanged at pairing)
+- [x] P6-23 (M) *Optional:* E2E encryption of payloads (key exchanged at pairing)
 
 **Evals**
 - [ ] P6-24 (L) (E) 100-job test: 20 offline, 10 forced disconnects → 0 lost/dupes

@@ -79,7 +79,7 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 - `src/pixel/router/` — Local decision model experiment
 - `src/pixel/telemetry/` — JSONL trace writer (`trace.py`: `TraceWriter`, `TraceSpan`, `TokenUsage`)
 - `skills/` — Folder-based skills (`SKILL.md` + scripts)
-- `clients/web/` — Shared React + Vite app for desktop and phone (`App.tsx`, `relayClient.ts`, `app.html`)
+- `clients/web/` — Shared React + Vite app for desktop and phone (`App.tsx`, `relayClient.ts`, `e2ee.ts`, `app.html`)
 - `desktop/` — Electron shell (`package.json`, `main.js`, `preload.js`, `sidecar.js`, `electron-builder` NSIS)
 - `relay/` — Cloud relay broker (`app.py`, `auth.py`, `db.py`, `ratelimit.py`, `config.py`, `Dockerfile`, `fly.toml`, `render.yaml`, `requirements.txt`)
 - `evals/` — Eval datasets (`datasets/`), suites (`suites/`), and output reports (`reports/`)

@@ -48,7 +48,14 @@ class GatewayTests(unittest.TestCase):
 
         index = client.get("/")
         self.assertEqual(index.status_code, 200)
-        self.assertIn("/ws/session", index.text)
+        body = index.text
+        if "./assets/" in body:
+            import re
+
+            match = re.search(r'src="(\./assets/[^"]+\.js)"', body)
+            self.assertIsNotNone(match)
+            body = client.get(match.group(1).lstrip(".")).text
+        self.assertIn("/ws/session", body)
 
     def test_websocket_session_streams_text_and_validates_input(self) -> None:
         client = self._make_client()

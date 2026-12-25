@@ -8,6 +8,8 @@ import hmac
 import json
 import os
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +37,9 @@ from pixel.policy import (
 )
 from pixel.tools import create_skill_tools, create_t2_tools
 
+from .relay_client import RelayClient
+from .relay_handler import RelayJobHandler
+
 DEFAULT_WEB_DIR = Path(__file__).resolve().parents[3] / "clients" / "web"
 
 
@@ -50,6 +55,8 @@ def create_app(
     resolved_web_dir = web_dir if web_dir is not None else DEFAULT_WEB_DIR
     active_ws: set[WebSocket] = set()
 
+    relay_handler_holder: dict[str, RelayJobHandler] = {}
+
     async def _broadcast_approval(req: ApprovalRequest) -> None:
         frame = {
             "type": "approval_request",
@@ -61,6 +68,10 @@ def create_app(
         for ws in list(active_ws):
             with contextlib.suppress(Exception):
                 await ws.send_json(frame)
+        rh = relay_handler_holder.get("handler")
+        if rh is not None and rh._active_job_id is not None:
+            with contextlib.suppress(Exception):
+                await rh.forward_approval_request(req)
 
     manager = (
         approval_manager
@@ -92,7 +103,86 @@ def create_app(
         auto_create_session=True,
     )
 
-    app = FastAPI(title=f"{cfg.app.name} gateway", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        relay_url = (cfg.relay.url or os.environ.get("RELAY_URL", "")).strip()
+        relay_dev_id = (cfg.relay.device_id or os.environ.get("RELAY_DEVICE_ID", "")).strip()
+        relay_dev_key = (cfg.relay.device_key or os.environ.get("RELAY_DEVICE_KEY", "")).strip()
+        relay_task: asyncio.Task[None] | None = None
+        relay_client: RelayClient | None = None
+        relay_handler: RelayJobHandler | None = None
+
+        if (
+            relay_url
+            and relay_dev_id
+            and relay_dev_key
+            and (cfg.relay.enabled or os.environ.get("RELAY_DEVICE_ID"))
+        ):
+            relay_client = RelayClient(
+                base_url=relay_url,
+                device_id=relay_dev_id,
+                device_key=relay_dev_key,
+                on_job=lambda j: relay_handler_holder["handler"].handle_job(j),  # type: ignore[arg-type]
+                on_approval_response=lambda m: relay_handler_holder[
+                    "handler"
+                ].handle_approval_response(m),  # type: ignore[arg-type]
+                heartbeat_interval_seconds=cfg.relay.heartbeat_interval_seconds,
+                reconnect_base_seconds=cfg.relay.reconnect_base_seconds,
+                reconnect_max_seconds=cfg.relay.reconnect_max_seconds,
+            )
+            stt_holder: list[Any] = []
+
+            def _transcribe_attachment(raw_bytes: bytes) -> str:
+                import io
+
+                import av
+                import numpy as np
+
+                from pixel.voice.stt import FasterWhisperSTT
+
+                if not stt_holder:
+                    stt_holder.append(
+                        FasterWhisperSTT(
+                            model_size=cfg.voice.stt_model,
+                            device=cfg.voice.stt_device,
+                            compute_type=cfg.voice.stt_compute_type,
+                        )
+                    )
+                resampler = av.AudioResampler(format="flt", layout="mono", rate=16_000)
+                chunks: list[np.ndarray] = []
+                with av.open(io.BytesIO(raw_bytes)) as container:
+                    for frame in container.decode(audio=0):
+                        for out in resampler.resample(frame):
+                            chunks.append(out.to_ndarray().reshape(-1))
+                if not chunks:
+                    return ""
+                samples = np.concatenate(chunks).astype(np.float32)
+                return stt_holder[0].transcribe(samples, sample_rate=16_000)
+
+            relay_handler = RelayJobHandler(
+                relay_client=relay_client,
+                runner=runner,
+                approval_manager=manager,
+                state_db_path=cfg.relay.state_db_path,
+                stt=_transcribe_attachment,
+                e2e_key=(cfg.relay.e2e_key or os.environ.get("RELAY_E2E_KEY", "")).strip(),
+            )
+            relay_handler_holder["handler"] = relay_handler
+            relay_task = asyncio.create_task(relay_client.run_forever())
+
+        try:
+            yield
+        finally:
+            if relay_client is not None:
+                relay_client.stop()
+            if relay_task is not None:
+                relay_task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await relay_task
+            if relay_handler is not None:
+                relay_handler.close()
+
+    app = FastAPI(title=f"{cfg.app.name} gateway", version="0.1.0", lifespan=lifespan)
     app.state.approval_manager = manager
 
     @app.get("/health")

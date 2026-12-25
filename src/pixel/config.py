@@ -151,6 +151,7 @@ class RelayClientConfig(BaseModel):
     reconnect_base_seconds: float = 1.0
     reconnect_max_seconds: float = 30.0
     state_db_path: str = "~/.pixel/relay_state.db"
+    e2e_key: str = ""
 
 
 class McpServerConfig(BaseModel):

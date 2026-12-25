@@ -135,6 +135,18 @@ body {
   font-size: 15px;
   line-height: 1.45;
   white-space: pre-wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.caption-close {
+  background: transparent;
+  color: #aaa;
+  padding: 0 6px;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .composer {

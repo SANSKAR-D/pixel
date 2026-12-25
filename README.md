@@ -25,7 +25,7 @@ pixel/
     default.yaml           # Default runtime configuration
   src/pixel/
     config.py              # Pydantic config loader (load_config, PixelConfig)
-    gateway/               # FastAPI (127.0.0.1), WebSockets, outbound relay_client & relay_handler
+    gateway/               # FastAPI (127.0.0.1), WebSockets, outbound relay_client, relay_handler & e2ee
     agents/                # Orchestrator (orchestrator.py, agent.py) and subagents (research, coder, memory, device)
     tools/                 # Sandboxed filesystem (fs.py), inbox (inbox.py), and memory tools
     coding/                # CodingBackend interface, opencode backend, git worktrees

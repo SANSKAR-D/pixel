@@ -59,6 +59,7 @@ class RelayClient:
         self._stop_event = asyncio.Event()
         self._ws: Any = None
         self._token: str | None = None
+        self._job_tasks: set[asyncio.Task[None]] = set()
         self.last_ack_at: float | None = None
         self.connect_count = 0
 
@@ -82,16 +83,19 @@ class RelayClient:
             return token
 
     async def pull_queued_jobs(self, token: str | None = None) -> list[dict[str, Any]]:
-        """Pull `status=queued` jobs from the relay HTTP API."""
+        """Pull `queued` and unacknowledged `delivered` jobs from the relay HTTP API."""
         tok = token or self._token or await self.fetch_token()
+        jobs: list[dict[str, Any]] = []
         async with self._http_client() as client:
-            resp = await client.get(
-                "/jobs",
-                params={"status": "queued"},
-                headers={"Authorization": f"Bearer {tok}"},
-            )
-            resp.raise_for_status()
-            return list(resp.json().get("jobs", []))
+            for status_name in ("queued", "delivered"):
+                resp = await client.get(
+                    "/jobs",
+                    params={"status": status_name},
+                    headers={"Authorization": f"Bearer {tok}"},
+                )
+                resp.raise_for_status()
+                jobs.extend(resp.json().get("jobs", []))
+        return jobs
 
     async def download_and_ack_blob(
         self,
@@ -158,21 +162,36 @@ class RelayClient:
         if etype == "job_created":
             job = msg.get("payload")
             if isinstance(job, dict):
-                await self.on_job(job)
+                self._spawn_job_task(job)
             return
         if etype == "approval_response" and self.on_approval_response is not None:
             await self.on_approval_response(msg)
+
+    def _spawn_job_task(self, job: dict[str, Any]) -> None:
+        # Run job execution concurrently so the WS loop keeps reading approval_response frames.
+        task = asyncio.create_task(self.on_job(job))
+        self._job_tasks.add(task)
+        task.add_done_callback(self._job_tasks.discard)
 
     async def connect_once(self) -> None:
         """Authenticate, open outbound `/ws/host`, pull queued jobs, and stream events."""
         token = await self.fetch_token()
         ws_url = f"{http_to_ws_url(self.base_url)}/ws/host?token={token}"
-        async with self._ws_connect(ws_url) as ws:
+        connect_kwargs = (
+            {"ping_interval": 20, "ping_timeout": 30, "open_timeout": 45}
+            if self._ws_connect is websockets.connect
+            else {}
+        )
+        async with self._ws_connect(ws_url, **connect_kwargs) as ws:
             self._ws = ws
             self.connect_count += 1
+            print(f"[relay] connected to {self.base_url} (attempt #{self.connect_count})")
 
-            for job in await self.pull_queued_jobs(token):
-                await self.on_job(job)
+            pulled = await self.pull_queued_jobs(token)
+            if pulled:
+                print(f"[relay] pulled {len(pulled)} pending job(s)")
+            for job in pulled:
+                self._spawn_job_task(job)
 
             async def _heartbeat_loop() -> None:
                 while not self._stop_event.is_set():
@@ -187,6 +206,8 @@ class RelayClient:
                     if self._stop_event.is_set():
                         break
                     await self._handle_ws_message(raw)
+                if self._job_tasks:
+                    await asyncio.gather(*list(self._job_tasks), return_exceptions=True)
             finally:
                 hb_task.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
@@ -208,8 +229,8 @@ class RelayClient:
                 await self.connect_once()
             except asyncio.CancelledError:
                 raise
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[relay] disconnected: {exc!r}")
             if self._stop_event.is_set():
                 break
             if self.connect_count > prev_connects:

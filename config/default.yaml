@@ -63,6 +63,7 @@ relay:
   reconnect_base_seconds: 1.0
   reconnect_max_seconds: 30.0
   state_db_path: "~/.pixel/relay_state.db"
+  e2e_key: ""
 
 policy:
   tiers:

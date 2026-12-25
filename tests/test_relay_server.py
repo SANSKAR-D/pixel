@@ -100,6 +100,12 @@ def test_relay_job_state_machine_idempotency_and_ttl(tmp_path: Path) -> None:
         assert swept["expired_jobs"] == 1
         assert client.get("/jobs/job-exp", headers=headers).json()["status"] == "expired"
 
+        # Delete single job and clear pending queued/running jobs.
+        client.post("/jobs", json={"job_id": "job-q-del", "text": "q"}, headers=headers)
+        assert client.delete("/jobs", headers=headers).json()["deleted"] == 1
+        assert client.get("/jobs/job-q-del", headers=headers).status_code == 404
+        assert client.delete("/jobs/job-1", headers=headers).json()["deleted"] is True
+
 
 def test_relay_websockets_presence_and_event_resume(tmp_path: Path) -> None:
     with _make_client(tmp_path) as client:

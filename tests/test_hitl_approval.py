@@ -104,8 +104,15 @@ class HitlApprovalTests(unittest.TestCase):
         client = TestClient(create_app(config=cfg, agent=agent, approval_manager=mgr))
 
         index = client.get("/")
-        self.assertIn("approval_response", index.text)
-        self.assertIn("Send edit:", index.text)
+        body = index.text
+        if "./assets/" in body:
+            import re
+
+            match = re.search(r'src="(\./assets/[^"]+\.js)"', body)
+            self.assertIsNotNone(match)
+            body = client.get(match.group(1).lstrip(".")).text
+        self.assertIn("approval_response", body)
+        self.assertIn("Send edit:", body)
 
         with client.websocket_connect("/ws/session") as ws:
             ws.send_json({"type": "approval_response", "request_id": "missing", "reply": "approve"})
