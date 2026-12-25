@@ -375,6 +375,28 @@ def create_relay_app(settings: RelaySettings | None = None) -> FastAPI:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
         return job
 
+    @app.delete("/jobs/{job_id}")
+    def delete_job(
+        job_id: str,
+        _caller: CallerDep,
+    ) -> dict[str, Any]:
+        if not store.delete_job(job_id):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+        return {"deleted": True, "job_id": job_id}
+
+    @app.delete("/jobs")
+    def clear_pending_jobs(
+        _caller: CallerDep,
+        all_jobs: bool = Query(default=False, alias="all"),
+    ) -> dict[str, Any]:
+        statuses = (
+            ("queued", "delivered", "running", "done", "failed", "expired")
+            if all_jobs
+            else ("queued", "delivered", "running")
+        )
+        deleted = store.clear_jobs(statuses)
+        return {"deleted": deleted}
+
     @app.post("/jobs/{job_id}/status")
     async def update_job_status(
         job_id: str,

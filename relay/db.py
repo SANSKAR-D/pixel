@@ -311,6 +311,24 @@ class RelayStore:
             row = self._exec("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
         return dict(row) if row is not None else None
 
+    def delete_job(self, job_id: str) -> bool:
+        with self._lock:
+            cur = self._exec("DELETE FROM jobs WHERE job_id = ?", (job_id,))
+            self._conn.commit()
+            return cur.rowcount > 0
+
+    def clear_jobs(self, statuses: tuple[str, ...] = ("queued", "delivered", "running")) -> int:
+        if not statuses:
+            return 0
+        placeholders = ", ".join("?" for _ in statuses)
+        with self._lock:
+            cur = self._exec(
+                f"DELETE FROM jobs WHERE status IN ({placeholders})",
+                tuple(statuses),
+            )
+            self._conn.commit()
+            return int(cur.rowcount or 0)
+
     def list_jobs(self, *, status: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
         with self._lock:
             if status is not None:
