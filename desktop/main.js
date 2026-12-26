@@ -84,6 +84,13 @@ function startApp() {
   const sidecar = new SidecarManager({
     port: Number(process.env.PIXEL_GATEWAY_PORT || "8000"),
   });
+  try {
+    const os = require("node:os");
+    const fs = require("node:fs");
+    const tokenDir = path.join(os.homedir(), ".pixel");
+    fs.mkdirSync(tokenDir, { recursive: true });
+    fs.writeFileSync(path.join(tokenDir, "local_token"), sidecar.token, { mode: 0o600 });
+  } catch {}
   const gatewayUrl = process.env.PIXEL_GATEWAY_URL || sidecar.gatewayUrl;
   const pttHotkey = process.env.PIXEL_PTT_HOTKEY || DEFAULT_PTT_HOTKEY;
 

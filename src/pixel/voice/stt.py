@@ -112,7 +112,7 @@ class FasterWhisperSTT:
     ) -> Iterator[TranscriptSegment]:
         """Yield `TranscriptSegment` items as faster-whisper decodes `samples`."""
         del sample_rate
-        if not samples:
+        if len(samples) == 0:
             return
         self._ensure_loaded()
         import numpy as np

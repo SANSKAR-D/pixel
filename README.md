@@ -2,7 +2,7 @@
 
 A voice-first, multi-agent personal assistant that runs on your laptop (host) and your phone (client).
 
-> **Status:** Phases 0–5 complete (**Gate 5** passed); Phase 6A–6D implemented (**Gate 6** live manual testing pending).
+> **Status:** Phases 0–6 complete (**Gate 6** passed); ready for Phase 7 (Extra tools).
 
 ## Overview
 

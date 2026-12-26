@@ -1,0 +1,18 @@
+{
+  "total_jobs": 100,
+  "offline_jobs": 20,
+  "forced_disconnects": 10,
+  "lost_jobs": 0,
+  "dupe_jobs": 0,
+  "hop_p50_ms": 48.75,
+  "hop_p95_ms": 492.13,
+  "reconnect_delivery_s": 0.37,
+  "presence_accurate": true,
+  "photo_uploads": 50,
+  "photo_p95_s": 0.038,
+  "remaining_blobs": 0,
+  "security_passed": true,
+  "sidecar_restarts": 10,
+  "sidecar_passed": true,
+  "idle_ram_mb": 152.84
+}

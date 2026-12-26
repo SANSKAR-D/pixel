@@ -8,6 +8,7 @@ export interface RelayCredentials {
 
 export interface RelayJob {
   job_id: string;
+  device_id?: string;
   text: string;
   status: "queued" | "delivered" | "running" | "done" | "failed" | "expired";
   result?: string | null;

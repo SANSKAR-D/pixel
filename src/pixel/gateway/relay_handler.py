@@ -152,12 +152,14 @@ class RelayJobHandler:
         """Execute `job` idempotently; return `False` if already processed."""
         job_id = str(job["job_id"])
         if self.is_job_seen(job_id):
+            print(f"[relay] job {job_id} skipped (already seen)")
             return False
 
         device_id = str(job.get("device_id", "phone"))
         session_id = self.session_for_device(device_id)
         self._record_job(job_id, device_id, session_id, "running")
         self._active_job_id = job_id
+        print(f"[relay] job {job_id} started")
 
         try:
             await self.relay_client.send_job_status(job_id, "running")
@@ -190,6 +192,8 @@ class RelayJobHandler:
                 new_message=msg,
             ):
                 for frame in _extract_event_frames(event):
+                    if frame["type"] == "tool_call":
+                        print(f"[relay] job {job_id} tool_call: {frame['name']}")
                     await self.relay_client.send_job_event(job_id, "job_event", frame)
                     if frame["type"] == "text":
                         final_text = str(frame["text"])

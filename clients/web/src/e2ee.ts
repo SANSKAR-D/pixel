@@ -16,6 +16,9 @@ function b64UrlDecode(text: string): Uint8Array {
 }
 
 async function importAesKey(keyB64: string): Promise<CryptoKey> {
+  if (!globalThis.crypto?.subtle) {
+    throw new Error("E2E encryption requires HTTPS (Web Crypto is disabled on plain HTTP). Leave E2E Key blank or open over HTTPS.");
+  }
   const raw = b64UrlDecode(keyB64.trim());
   const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
   return crypto.subtle.importKey("raw", buf, { name: "AES-GCM" }, false, [

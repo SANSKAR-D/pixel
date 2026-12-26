@@ -8,24 +8,24 @@ import unittest
 from pathlib import Path
 
 from google.adk.agents import LlmAgent
+from google.adk.tools import FunctionTool
 from google.adk.tools.agent_tool import AgentTool
-from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 
 from pixel.agents import agent as agent_module
-from pixel.agents.research import create_research_agent, create_research_tool
+from pixel.agents.research import create_research_agent, create_research_tool, web_search
 from pixel.config import AgentConfig, PixelConfig
 
 
 class ResearchAgentTests(unittest.TestCase):
-    def test_creates_research_agent_with_tavily_mcp(self) -> None:
+    def test_creates_research_agent_with_direct_web_search(self) -> None:
         cfg = PixelConfig(agent=AgentConfig(model="gemini-2.5-flash"))
         research = create_research_agent(config=cfg)
         self.assertIsInstance(research, LlmAgent)
         self.assertEqual(research.name, "research_agent")
         self.assertEqual(research.model, "gemini-2.5-flash")
         self.assertEqual(len(research.tools), 1)
-        self.assertIsInstance(research.tools[0], McpToolset)
-        self.assertEqual(research.tools[0]._connection_params.url, "https://mcp.tavily.com/mcp/")
+        self.assertIsInstance(research.tools[0], FunctionTool)
+        self.assertEqual(research.tools[0].func, web_search)
 
     def test_wraps_research_agent_as_agent_tool(self) -> None:
         tool = create_research_tool()

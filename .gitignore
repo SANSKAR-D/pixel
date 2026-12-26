@@ -53,6 +53,7 @@ desktop/release/
 .opencode/
 worktrees/
 .adk/
+.taste*
 
 # OS / editor
 .DS_Store

@@ -125,12 +125,12 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] P6-23 (M) *Optional:* E2E encryption of payloads (key exchanged at pairing)
 
 **Evals**
-- [ ] P6-24 (L) (E) 100-job test: 20 offline, 10 forced disconnects → 0 lost/dupes
-- [ ] P6-25 (M) (E) Relay hop latency (p50/p95), reconnect delivery time, presence accuracy
-- [ ] P6-26 (M) (E) 50 photo uploads timing; verify relay storage cleaned
-- [ ] P6-27 (M) (E) Security tests: unpaired/revoked device rejected, no inbound port
-- [ ] P6-28 (S) (E) 10 sidecar crash/restart tests; record idle RAM
-- [ ] **Gate 6:** 0 lost/dupes, hop <1 s p50, reconnect ≤5 s, photo ≤5 s p95, security tests pass, sidecar restart 10/10
+- [x] P6-24 (L) (E) 100-job test: 20 offline, 10 forced disconnects → 0 lost/dupes
+- [x] P6-25 (M) (E) Relay hop latency (p50/p95), reconnect delivery time, presence accuracy
+- [x] P6-26 (M) (E) 50 photo uploads timing; verify relay storage cleaned
+- [x] P6-27 (M) (E) Security tests: unpaired/revoked device rejected, no inbound port
+- [x] P6-28 (S) (E) 10 sidecar crash/restart tests; record idle RAM
+- [x] **Gate 6:** 0 lost/dupes, hop <1 s p50, reconnect ≤5 s, photo ≤5 s p95, security tests pass, sidecar restart 10/10
 
 ## Phase 7 — Extra tools
 - [ ] P7-01 (M) Tinyfish MCP config + timeouts + cost cap

@@ -98,8 +98,8 @@ A single root `LlmAgent` (**orchestrator**) plans and delegates to narrow-tool s
 | **3 — Guardrails + Eval Harness** *(done)* | Tier registry, `before_tool_callback`, path sandbox, secret scrubber, `pixel-eval` CLI | Injection block ≥95%, false-block ≤5%, path escape 100% blocked |
 | **4 — Voice Loop** *(done)* | Audio I/O, Silero/Energy VAD, openWakeWord, faster-whisper, Kokoro TTS, architecture test | FA <1/hr, miss <10%, WER <10%, p50 <1.5 s |
 | **5 — Barge-in, Speaker-ID, ANC** *(done)* | Spectral ANC, NLMS AEC, owner speaker verification, barge-in state machine, listen-until-stop, optional Gemini Live | Interrupt ≤300 ms ≥95%, impostor reject ≥95%, noise WER Δ ≤5% |
-| **6 — Relay + Electron + Phone** *(6A–6D implemented; Gate 6 live test pending)* | Relay server, outbound laptop connector, Electron sidecar, phone PWA | 0 lost/dupe jobs, hop <1 s p50, sidecar restart 10/10 |
-| **7 — Extra Tools** | Tinyfish MCP, read-only social digest, voice codebase mode | Web ≥85%, digest ≥90%, 0 out-of-root writes |
+| **6 — Relay + Electron + Phone** *(done)* | Relay server, outbound laptop connector, Electron sidecar, phone PWA | 0 lost/dupe jobs, hop <1 s p50, sidecar restart 10/10 |
+| **7 — Extra Tools** *(next)* | Tinyfish MCP, read-only social digest, voice codebase mode | Web ≥85%, digest ≥90%, 0 out-of-root writes |
 | **8 — Plugins + Games** | Isolated plugin manager, `/plugins/<name>/` proxy, `games_agent` | Zero core edits to install, 10/10 crash isolation |
 | **9 — Local Decision Model** | Benchmark local classifier vs Gemini Flash on labeled traces | Adopt only if within 3% accuracy and ≥3× faster / ≥10× cheaper |
 

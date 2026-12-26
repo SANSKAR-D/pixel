@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from google.adk.agents import LlmAgent
@@ -36,6 +36,7 @@ from pixel.policy import (
     make_t2_before_tool_callback,
 )
 from pixel.tools import create_skill_tools, create_t2_tools
+from pixel.tools.inbox import save_inbox_attachment
 
 from .relay_client import RelayClient
 from .relay_handler import RelayJobHandler
@@ -103,6 +104,35 @@ def create_app(
         auto_create_session=True,
     )
 
+    stt_holder: list[Any] = []
+
+    def _transcribe_attachment(raw_bytes: bytes) -> str:
+        import io
+
+        import av
+        import numpy as np
+
+        from pixel.voice.stt import FasterWhisperSTT
+
+        if not stt_holder:
+            stt_holder.append(
+                FasterWhisperSTT(
+                    model_size=cfg.voice.stt_model,
+                    device=cfg.voice.stt_device,
+                    compute_type=cfg.voice.stt_compute_type,
+                )
+            )
+        resampler = av.AudioResampler(format="flt", layout="mono", rate=16_000)
+        chunks: list[np.ndarray] = []
+        with av.open(io.BytesIO(raw_bytes)) as container:
+            for frame in container.decode(audio=0):
+                for out in resampler.resample(frame):
+                    chunks.append(out.to_ndarray().reshape(-1))
+        if not chunks:
+            return ""
+        samples = np.concatenate(chunks).astype(np.float32)
+        return stt_holder[0].transcribe(samples, sample_rate=16_000)
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         relay_url = (cfg.relay.url or os.environ.get("RELAY_URL", "")).strip()
@@ -130,34 +160,6 @@ def create_app(
                 reconnect_base_seconds=cfg.relay.reconnect_base_seconds,
                 reconnect_max_seconds=cfg.relay.reconnect_max_seconds,
             )
-            stt_holder: list[Any] = []
-
-            def _transcribe_attachment(raw_bytes: bytes) -> str:
-                import io
-
-                import av
-                import numpy as np
-
-                from pixel.voice.stt import FasterWhisperSTT
-
-                if not stt_holder:
-                    stt_holder.append(
-                        FasterWhisperSTT(
-                            model_size=cfg.voice.stt_model,
-                            device=cfg.voice.stt_device,
-                            compute_type=cfg.voice.stt_compute_type,
-                        )
-                    )
-                resampler = av.AudioResampler(format="flt", layout="mono", rate=16_000)
-                chunks: list[np.ndarray] = []
-                with av.open(io.BytesIO(raw_bytes)) as container:
-                    for frame in container.decode(audio=0):
-                        for out in resampler.resample(frame):
-                            chunks.append(out.to_ndarray().reshape(-1))
-                if not chunks:
-                    return ""
-                samples = np.concatenate(chunks).astype(np.float32)
-                return stt_holder[0].transcribe(samples, sample_rate=16_000)
 
             relay_handler = RelayJobHandler(
                 relay_client=relay_client,
@@ -204,6 +206,81 @@ def create_app(
                 return HTMLResponse(candidate.read_text(encoding="utf-8"))
         return HTMLResponse("<h1>Pixel Gateway</h1>", status_code=200)
 
+    def _check_local_token(request: Request) -> None:
+        expected_token = os.environ.get("PIXEL_LOCAL_TOKEN")
+        if expected_token:
+            provided = request.headers.get("x-pixel-token", "")
+            if not provided:
+                auth = request.headers.get("authorization", "")
+                if auth.lower().startswith("bearer "):
+                    provided = auth.split(" ", 1)[1].strip()
+            if not provided or not hmac.compare_digest(provided, expected_token):
+                raise HTTPException(status_code=401, detail="Invalid local token")
+
+    @app.get("/local/phone-history")
+    async def local_phone_history(request: Request) -> dict[str, Any]:
+        _check_local_token(request)
+        rh = relay_handler_holder.get("handler")
+        rc = rh.relay_client if rh is not None else None
+        if rc is None:
+            return {"jobs": []}
+        try:
+            tok = await rc.fetch_token()
+            async with rc._http_client() as client:
+                resp = await client.get(
+                    "/jobs",
+                    headers={"Authorization": f"Bearer {tok}"},
+                )
+                resp.raise_for_status()
+                raw_jobs = resp.json().get("jobs", [])
+        except Exception as exc:
+            return {"jobs": [], "error": str(exc)}
+
+        from .e2ee import decrypt_text
+
+        e2e_key = (cfg.relay.e2e_key or os.environ.get("RELAY_E2E_KEY", "")).strip()
+        out: list[dict[str, Any]] = []
+        for j in raw_jobs:
+            item = dict(j)
+            if e2e_key:
+                with contextlib.suppress(Exception):
+                    if item.get("text"):
+                        item["text"] = decrypt_text(str(item["text"]), e2e_key)
+                    if item.get("result"):
+                        item["result"] = decrypt_text(str(item["result"]), e2e_key)
+            out.append(item)
+        return {"jobs": out}
+
+    @app.get("/local/voice-history")
+    async def local_voice_history(request: Request) -> dict[str, Any]:
+        _check_local_token(request)
+        path = Path("~/.pixel/voice_overlay_history.json").expanduser()
+        if not path.is_file():
+            return {"history": []}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return {"history": data if isinstance(data, list) else []}
+        except Exception:
+            return {"history": []}
+
+    @app.post("/local/upload")
+    async def local_upload(
+        request: Request,
+        kind: str = Query("photo"),
+        filename: str = Query("upload.bin"),
+    ) -> dict[str, str]:
+        _check_local_token(request)
+        raw = await request.body()
+        if not raw:
+            raise HTTPException(status_code=400, detail="Empty upload")
+        if kind == "photo":
+            saved = save_inbox_attachment(filename, raw)
+            return {"saved_name": saved.name}
+        if kind == "audio":
+            transcript = (await asyncio.to_thread(_transcribe_attachment, raw)).strip()
+            return {"transcript": transcript}
+        raise HTTPException(status_code=400, detail=f"Unsupported upload kind: {kind}")
+
     @app.websocket("/ws/session")
     async def ws_session(websocket: WebSocket) -> None:
         expected_token = os.environ.get("PIXEL_LOCAL_TOKEN")
@@ -233,6 +310,8 @@ def create_app(
                     for frame in _event_to_frames(event):
                         await websocket.send_json(frame)
                 await websocket.send_json({"type": "done", "session_id": session_id})
+            except asyncio.CancelledError:
+                raise
             except Exception as exc:
                 await websocket.send_json({"type": "error", "error": str(exc)})
 
@@ -250,6 +329,16 @@ def create_app(
                     continue
 
                 msg_type = str(payload.get("type") or "message")
+                if msg_type == "cancel":
+                    if active_turn is not None and not active_turn.done():
+                        active_turn.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await active_turn
+                    await websocket.send_json(
+                        {"type": "cancelled", "session_id": default_session_id}
+                    )
+                    continue
+
                 if msg_type == "approval_response":
                     req_id = str(payload.get("request_id") or "")
                     reply = str(payload.get("reply") or "")

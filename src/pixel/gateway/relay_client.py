@@ -57,6 +57,7 @@ class RelayClient:
         self._ws_connect = ws_connect or websockets.connect
 
         self._stop_event = asyncio.Event()
+        self._connected_event = asyncio.Event()
         self._ws: Any = None
         self._token: str | None = None
         self._job_tasks: set[asyncio.Task[None]] = set()
@@ -64,10 +65,12 @@ class RelayClient:
         self.connect_count = 0
 
     def _http_client(self) -> httpx.AsyncClient:
+        is_local = self.base_url.startswith(("http://127.0.0.1", "http://localhost"))
         return httpx.AsyncClient(
             base_url=self.base_url,
             transport=self._http_transport,
             timeout=30.0,
+            trust_env=not is_local,
         )
 
     async def fetch_token(self) -> str:
@@ -115,6 +118,13 @@ class RelayClient:
 
     async def send_json(self, payload: dict[str, Any]) -> None:
         """Send a JSON frame over the active host WebSocket."""
+        if (
+            self._ws is None
+            and not self._stop_event.is_set()
+            and self._ws_connect is websockets.connect
+        ):
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._connected_event.wait(), timeout=15.0)
         if self._ws is None:
             raise RuntimeError("Relay WebSocket is not connected")
         await self._ws.send(json.dumps(payload))
@@ -159,6 +169,7 @@ class RelayClient:
         if etype == "heartbeat_ack":
             self.last_ack_at = time.monotonic()
             return
+        print(f"[relay] ws recv: {etype}")
         if etype == "job_created":
             job = msg.get("payload")
             if isinstance(job, dict):
@@ -171,19 +182,31 @@ class RelayClient:
         # Run job execution concurrently so the WS loop keeps reading approval_response frames.
         task = asyncio.create_task(self.on_job(job))
         self._job_tasks.add(task)
-        task.add_done_callback(self._job_tasks.discard)
+
+        def _on_done(t: asyncio.Task[Any]) -> None:
+            self._job_tasks.discard(t)
+            if not t.cancelled() and (exc := t.exception()) is not None:
+                print(f"[relay] job task crashed: {exc!r}")
+
+        task.add_done_callback(_on_done)
 
     async def connect_once(self) -> None:
         """Authenticate, open outbound `/ws/host`, pull queued jobs, and stream events."""
         token = await self.fetch_token()
         ws_url = f"{http_to_ws_url(self.base_url)}/ws/host?token={token}"
-        connect_kwargs = (
-            {"ping_interval": 20, "ping_timeout": 30, "open_timeout": 45}
+        connect_kwargs: dict[str, Any] = (
+            {"ping_interval": 30, "ping_timeout": 60, "open_timeout": 45}
             if self._ws_connect is websockets.connect
             else {}
         )
+        if self._ws_connect is websockets.connect and ws_url.startswith(
+            ("ws://127.0.0.1", "ws://localhost")
+        ):
+            connect_kwargs["proxy"] = None
         async with self._ws_connect(ws_url, **connect_kwargs) as ws:
             self._ws = ws
+            self.last_ack_at = time.monotonic()
+            self._connected_event.set()
             self.connect_count += 1
             print(f"[relay] connected to {self.base_url} (attempt #{self.connect_count})")
 
@@ -193,12 +216,29 @@ class RelayClient:
             for job in pulled:
                 self._spawn_job_task(job)
 
+            ack_timeout = max(20.0, self.heartbeat_interval_seconds * 4.0)
+
             async def _heartbeat_loop() -> None:
+                tick = 0
                 while not self._stop_event.is_set():
                     await asyncio.sleep(self.heartbeat_interval_seconds)
                     if self._stop_event.is_set():
                         break
+                    if (
+                        self._ws_connect is websockets.connect
+                        and self.last_ack_at is not None
+                        and (time.monotonic() - self.last_ack_at) > ack_timeout
+                    ):
+                        print("[relay] heartbeat ack timeout; closing socket to reconnect")
+                        with contextlib.suppress(Exception):
+                            await ws.close()
+                        break
                     await self.send_json({"type": "heartbeat"})
+                    tick += 1
+                    if self._ws_connect is websockets.connect and tick % 2 == 0:
+                        with contextlib.suppress(Exception):
+                            for job in await self.pull_queued_jobs(self._token):
+                                self._spawn_job_task(job)
 
             hb_task = asyncio.create_task(_heartbeat_loop())
             try:
@@ -206,9 +246,13 @@ class RelayClient:
                     if self._stop_event.is_set():
                         break
                     await self._handle_ws_message(raw)
-                if self._job_tasks:
+                # Exit immediately on real WS drops so run_forever can reconnect.
+                if self._job_tasks and (
+                    self._stop_event.is_set() or self._ws_connect is not websockets.connect
+                ):
                     await asyncio.gather(*list(self._job_tasks), return_exceptions=True)
             finally:
+                self._connected_event.clear()
                 hb_task.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
                     await hb_task
