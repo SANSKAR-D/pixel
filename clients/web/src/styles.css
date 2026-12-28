@@ -469,8 +469,9 @@ textarea.composer-input::-webkit-scrollbar {
 .md-h3 { font-size: 15.5px; }
 .md-h4 { font-size: 14.5px; }
 .md-li { display: flex; gap: 6px; align-items: baseline; }
-.md-bullet { color: var(--orange); font-weight: 700; }
-.md-link { color: var(--orange); text-decoration: underline; }
+.md-li > span:last-child { min-width: 0; }
+.md-bullet { color: var(--orange); font-weight: 700; flex-shrink: 0; }
+.md-link { color: var(--orange); text-decoration: underline; overflow-wrap: anywhere; }
 .inline-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;
@@ -541,6 +542,18 @@ textarea.composer-input::-webkit-scrollbar {
   overflow-wrap: anywhere;
 }
 
+.approval-detail {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-word;
+}
+.approval-tech {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.approval-tech > summary { cursor: pointer; user-select: none; }
 .approval-args {
   margin: 6px 0 0;
   padding: 8px 10px;

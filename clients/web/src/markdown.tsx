@@ -64,7 +64,9 @@ function renderMathNodes(expr: string, keyPrefix: string): React.ReactNode {
 }
 
 function renderInline(text: string): React.ReactNode[] {
-  const tokens = text.split(/(`[^`]+`|\$\$[^$]+\$\$|\$[^$\n]+\$|\*\*[^*]+\*\*|\*[^*]+\*|https?:\/\/[^\s)]+)/g);
+  const tokens = text.split(
+    /(`[^`]+`|\$\$[^$]+\$\$|\$[^$\n]+\$|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s)]+)/g,
+  );
   return tokens.map((tok, idx) => {
     if (tok.startsWith("`") && tok.endsWith("`") && tok.length >= 2) {
       return (
@@ -80,10 +82,18 @@ function renderInline(text: string): React.ReactNode[] {
       return renderMathNodes(tok.slice(1, -1), `m-${idx}`);
     }
     if (tok.startsWith("**") && tok.endsWith("**") && tok.length >= 4) {
-      return <strong key={idx}>{tok.slice(2, -2)}</strong>;
+      return <strong key={idx}>{renderInline(tok.slice(2, -2))}</strong>;
     }
     if (tok.startsWith("*") && tok.endsWith("*") && tok.length >= 3) {
-      return <em key={idx}>{tok.slice(1, -1)}</em>;
+      return <em key={idx}>{renderInline(tok.slice(1, -1))}</em>;
+    }
+    const mdLink = tok.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (mdLink) {
+      return (
+        <a key={idx} href={mdLink[2]} target="_blank" rel="noreferrer" className="md-link">
+          {renderInline(mdLink[1])}
+        </a>
+      );
     }
     if (/^https?:\/\//.test(tok)) {
       return (
@@ -168,7 +178,7 @@ export function MarkdownText({ text }: { text: string }) {
                   </div>
                 );
               }
-              if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+              if (trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("• ")) {
                 return (
                   <div key={li} className="md-li">
                     <span className="md-bullet">•</span>

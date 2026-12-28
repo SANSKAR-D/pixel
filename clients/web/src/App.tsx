@@ -60,6 +60,52 @@ interface ApprovalItem {
   resolved?: boolean;
 }
 
+function formatApprovalSummary(toolName: string, args: Record<string, unknown> = {}): { title: string; detail?: string } {
+  const str = (k: string) => (typeof args[k] === "string" ? args[k].trim() : "");
+  switch (toolName) {
+    case "browser_click": {
+      const target = str("element") || "page element";
+      return { title: `Click "${target}"` };
+    }
+    case "browser_type": {
+      const target = str("element") || "input field";
+      const val = str("text");
+      const masked = /pass|secret|token|pin/i.test(target) ? "••••••" : val;
+      return { title: `Type into "${target}"`, detail: masked ? `Text: "${masked}"` : undefined };
+    }
+    case "browser_fill_form": {
+      const fields = Array.isArray(args.fields) ? args.fields : [];
+      const names = fields
+        .map((f) => (f && typeof f === "object" && "name" in f ? String((f as { name?: unknown }).name || "") : ""))
+        .filter(Boolean);
+      return {
+        title: `Fill ${fields.length || ""} form field${fields.length === 1 ? "" : "s"}`.trim(),
+        detail: names.length ? names.join(", ") : undefined,
+      };
+    }
+    case "browser_press_key":
+      return { title: `Press key "${str("key") || "key"}"` };
+    case "browser_select_option": {
+      const vals = Array.isArray(args.values) ? args.values.join(", ") : str("values");
+      return { title: `Select "${vals}" in "${str("element") || "dropdown"}"` };
+    }
+    case "shell_exec":
+      return { title: "Run shell command", detail: str("command") || undefined };
+    case "fs_delete":
+      return { title: "Delete file", detail: str("path") || undefined };
+    case "git_push":
+      return { title: "Push git changes" };
+    case "code_task_apply":
+      return { title: "Apply code changes" };
+    default: {
+      const entries = Object.entries(args)
+        .filter(([k]) => k !== "ref")
+        .map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`);
+      return { title: toolName, detail: entries.length ? entries.join(" · ") : undefined };
+    }
+  }
+}
+
 declare global {
   interface Window {
     pixelDesktop?: {
@@ -654,7 +700,7 @@ export default function App() {
         }),
       );
     }
-    pushMsg("meta", `Approval sent (${requestId}): ${reply}`);
+    pushMsg("meta", `Approval: ${reply}`);
   }
 
   // P6-20 Tap-to-talk
@@ -1086,11 +1132,17 @@ export default function App() {
               const jobStatus = a.job_id ? jobs[a.job_id]?.status : undefined;
               return !jobStatus || (jobStatus !== "done" && jobStatus !== "failed" && jobStatus !== "expired");
             })
-            .map((a) => (
+            .map((a) => {
+              const summary = formatApprovalSummary(a.tool_name, a.args || {});
+              return (
               <div key={a.request_id} className="approval">
                 <div>
-                  <strong>Approval ({a.tier || "T2"}): {a.tool_name}</strong>
-                  <pre className="approval-args">{JSON.stringify(a.args, null, 2)}</pre>
+                  <strong>{summary.title}</strong>
+                  {summary.detail && <div className="approval-detail">{summary.detail}</div>}
+                  <details className="approval-tech">
+                    <summary>Technical details ({a.tool_name})</summary>
+                    <pre className="approval-args">{JSON.stringify(a.args, null, 2)}</pre>
+                  </details>
                 </div>
                 <div className="approval-actions">
                   <button type="button" onClick={() => handleApproval(a.request_id, "approve")}>Approve</button>
@@ -1114,7 +1166,8 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
         </main>
       ) : tab === "voice-history" ? (
         <main className="main-area">
