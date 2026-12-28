@@ -92,6 +92,11 @@ policy:
     shell_exec: T2
     fs_delete: T2
     git_push: T2
+    browser_click: T2
+    browser_type: T2
+    browser_fill_form: T2
+    browser_press_key: T2
+    browser_select_option: T2
   agent_allowlists:
     root_agent:
       - research_agent
@@ -129,3 +134,23 @@ mcp:
     url: https://mcp.tavily.com/mcp/
     headers:
       Authorization: "Bearer ${TAVILY_API_KEY}"
+  playwright:
+    transport: stdio
+    command: playwright-mcp
+    args: ["--browser=msedge", "--user-data-dir=~/.pixel/playwright-profile"]
+    timeout: 30.0
+    max_calls_per_turn: 12
+    max_cost_usd: 0.0
+    tool_filter:
+      - browser_navigate
+      - browser_snapshot
+      - browser_click
+      - browser_type
+      - browser_fill_form
+      - browser_press_key
+      - browser_select_option
+      - browser_wait_for
+      - browser_take_screenshot
+      - browser_tabs
+      - browser_navigate_back
+      - browser_close

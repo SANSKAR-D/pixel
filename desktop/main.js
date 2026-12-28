@@ -47,13 +47,27 @@ function createMainWindowOptions({
   };
 }
 
+function formatApprovalBody(toolName, args = {}) {
+  if (toolName === "browser_click") return `Click "${args.element || "page element"}"`;
+  if (toolName === "browser_type") return `Type into "${args.element || "input field"}"`;
+  if (toolName === "browser_fill_form") {
+    const n = Array.isArray(args.fields) ? args.fields.length : "";
+    return `Fill ${n} form field${n === 1 ? "" : "s"}`.trim();
+  }
+  if (toolName === "browser_press_key") return `Press key "${args.key || "key"}"`;
+  if (toolName === "browser_select_option") return `Select option in "${args.element || "dropdown"}"`;
+  if (toolName === "shell_exec") return `Run command: ${args.command || ""}`;
+  if (toolName === "fs_delete") return `Delete file: ${args.path || ""}`;
+  return `${toolName}: ${JSON.stringify(args)}`;
+}
+
 function showApprovalNotification(NotificationCtor, req, onDecision) {
   if (!NotificationCtor || !NotificationCtor.isSupported()) {
     return null;
   }
   const note = new NotificationCtor({
     title: `Pixel Approval (${req.tier || "T2"})`,
-    body: `${req.tool_name}: ${JSON.stringify(req.args || {})}`.slice(0, 160),
+    body: formatApprovalBody(req.tool_name, req.args || {}).slice(0, 160),
     actions: [
       { type: "button", text: "Approve" },
       { type: "button", text: "Deny" },

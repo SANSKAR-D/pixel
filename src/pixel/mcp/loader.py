@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -62,6 +63,12 @@ def _make_header_provider(headers: dict[str, str]) -> Any:
     return _provider
 
 
+def _expand_arg(arg: str) -> str:
+    if arg.startswith("--user-data-dir=~"):
+        return "--user-data-dir=" + str(Path(arg.split("=", 1)[1]).expanduser())
+    return arg
+
+
 def build_mcp_toolset(name: str, server: McpServerConfig) -> McpToolset:
     """Build an ADK `McpToolset` from a validated `McpServerConfig`."""
     if server.transport == "stdio":
@@ -70,8 +77,8 @@ def build_mcp_toolset(name: str, server: McpServerConfig) -> McpToolset:
         env = {k: expand_env_vars(v) for k, v in server.env.items()} if server.env else None
         params = StdioConnectionParams(
             server_params=StdioServerParameters(
-                command=server.command,
-                args=server.args,
+                command=shutil.which(server.command) or server.command,
+                args=[_expand_arg(a) for a in server.args],
                 env=env,
             ),
             timeout=server.timeout,

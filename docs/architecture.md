@@ -44,7 +44,7 @@ flowchart TB
 
   subgraph Ext["External"]
     GEM[Gemini API]
-    MCP1[Tinyfish MCP]
+    MCP1[Playwright MCP]
     MCP2[Other MCP servers]
     CLI[opencode\nheadless server]
     PLUG[Plugins\n(games / mini sites)]
@@ -102,7 +102,7 @@ Event envelope (JSON):
 |---|---|---|---|
 | `orchestrator` (root `LlmAgent`) | Understand intent, plan, delegate, summarize; has **no** dangerous tools | `AgentTool(...)` wrappers for subagents, `memory_read` | T0 |
 | `coder_agent` | Delegate coding work to **opencode** through the `CodingBackend` interface; small direct reads/edits itself | `code_task_start/status/send/diff/apply/revert/cancel`, `fs_read`, `fs_search`, `fs_patch` | T1–T2 (`apply` = T2) |
-| `research_agent` | Web research | Tinyfish MCP, search tool | T0 |
+| `research_agent` | Web research | Playwright MCP, search tool | T0 |
 | `memory_agent` | Curate memory (add/edit/forget/summarize) | `mem_add`, `mem_edit`, `mem_delete`, `mem_search` | T1 |
 | `device_agent` | Photos inbox, files, OS actions | `inbox_list`, `inbox_describe`, `open_app` | T1–T2 |
 | `games_agent` | Play games / run plugin games | `game_step`, plugin tools | T0–T1 |

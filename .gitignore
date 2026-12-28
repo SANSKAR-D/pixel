@@ -60,3 +60,4 @@ worktrees/
 Thumbs.db
 .vscode/
 .idea/
+.playwright-mcp

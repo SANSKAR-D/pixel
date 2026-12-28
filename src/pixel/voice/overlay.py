@@ -106,6 +106,17 @@ OVERLAY_HTML = r"""<!doctype html>
   .h-item { font-size: 12px; line-height: 1.4; color: #E4E4E2; overflow-wrap: anywhere; }
   .h-item strong { color: #F5B742; font-weight: 600; margin-right: 4px; }
   .h-item.user strong { color: #F26A1B; }
+  .approval-box {
+    display: none; margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(217, 59, 31, 0.16); border: 1px solid #D93B1F;
+    flex-direction: column; gap: 6px;
+  }
+  .approval-box.show { display: flex; }
+  .approval-title { font-size: 12px; font-weight: 700; color: #FFFFFF; }
+  .approval-detail { font-size: 11px; color: #E4E4E2; overflow-wrap: anywhere; }
+  .approval-btns { display: flex; gap: 6px; }
+  .approval-btns .btn-ok { background: #F26A1B; color: #141414; }
+  .approval-btns .btn-no { background: #D93B1F; color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -125,6 +136,14 @@ OVERLAY_HTML = r"""<!doctype html>
     <div class="drawer">
       <div class="drawer-body">
         <div id="caption" class="caption">Say "Hey Pixel" to start...</div>
+        <div id="approvalBox" class="approval-box">
+          <div id="aprTitle" class="approval-title"></div>
+          <div id="aprDetail" class="approval-detail"></div>
+          <div class="approval-btns">
+            <button id="aprYes" type="button" class="btn-ok">Approve</button>
+            <button id="aprNo" type="button" class="btn-no">Deny</button>
+          </div>
+        </div>
         <div id="history" class="history"></div>
       </div>
       <div class="drawer-foot">
@@ -142,6 +161,12 @@ OVERLAY_HTML = r"""<!doctype html>
   const preview = document.getElementById("preview");
   const cap = document.getElementById("caption");
   const histEl = document.getElementById("history");
+  const aprBox = document.getElementById("approvalBox");
+  const aprTitle = document.getElementById("aprTitle");
+  const aprDetail = document.getElementById("aprDetail");
+  const aprYes = document.getElementById("aprYes");
+  const aprNo = document.getElementById("aprNo");
+  let activeAprId = null;
   const dropBtn = document.getElementById("dropBtn");
   const stopBtn = document.getElementById("stopBtn");
   const histBtn = document.getElementById("histBtn");
@@ -280,6 +305,17 @@ OVERLAY_HTML = r"""<!doctype html>
         renderCaption(m.text);
       }
       if (Array.isArray(m.history)) renderHistory(m.history);
+      if (m.approval && m.approval.request_id) {
+        activeAprId = m.approval.request_id;
+        aprTitle.textContent = m.approval.title || "Approval required";
+        aprDetail.textContent = m.approval.detail || "";
+        aprDetail.style.display = m.approval.detail ? "" : "none";
+        aprBox.classList.add("show");
+        setExpanded(true);
+      } else {
+        activeAprId = null;
+        aprBox.classList.remove("show");
+      }
     };
     ws.onclose = () => setTimeout(connect, 1000);
   }
@@ -301,16 +337,45 @@ OVERLAY_HTML = r"""<!doctype html>
   stopBtn.onclick = () => ws?.send(JSON.stringify({ action: "cancel" }));
   muteBtn.onclick = () => ws?.send(JSON.stringify({ action: "toggle_mute" }));
   closeBtn.onclick = () => { ws?.send(JSON.stringify({ action: "stop" })); window.close(); };
+  function sendApr(reply) {
+    if (!activeAprId) return;
+    ws?.send(JSON.stringify({ action: "approval", request_id: activeAprId, reply }));
+  }
+  aprYes.onclick = () => sendApr("approve");
+  aprNo.onclick = () => sendApr("deny");
 </script>
 </body>
 </html>
 """
 
 
+def _format_approval(tool_name: str, args: dict[str, Any] | None = None) -> tuple[str, str]:
+    a = args or {}
+    if tool_name == "browser_click":
+        return f'Click "{a.get("element") or "page element"}"', ""
+    if tool_name == "browser_type":
+        target = str(a.get("element") or "input field")
+        txt = str(a.get("text") or "")
+        return f'Type into "{target}"', (f'"{txt}"' if txt else "")
+    if tool_name == "browser_fill_form":
+        fields = a.get("fields") if isinstance(a.get("fields"), list) else []
+        return f"Fill {len(fields) or ''} form field(s)".strip(), ""
+    if tool_name == "browser_press_key":
+        return f'Press key "{a.get("key") or "key"}"', ""
+    if tool_name == "browser_select_option":
+        return f'Select in "{a.get("element") or "dropdown"}"', ""
+    if tool_name == "shell_exec":
+        return "Run shell command", str(a.get("command") or "")
+    if tool_name == "fs_delete":
+        return "Delete file", str(a.get("path") or "")
+    return f"Approve {tool_name}", ""
+
+
 def create_gateway_responder(
     gateway_ws_url: str,
     token: str = "",
     on_step: Any = None,
+    on_approval: Any = None,
 ):
     """Send voice transcripts to the running Desktop gateway (`WS /ws/session`)."""
 
@@ -334,6 +399,19 @@ def create_gateway_responder(
                     print(f"[overlay] {msg}")
                     if on_step is not None:
                         on_step(msg)
+                elif ftype == "approval_request":
+                    rid = str(frame.get("request_id", ""))
+                    if on_approval is not None and rid:
+                        decision = await on_approval(frame)
+                        await ws.send(
+                            json.dumps(
+                                {
+                                    "type": "approval_response",
+                                    "request_id": rid,
+                                    "reply": decision,
+                                }
+                            )
+                        )
                 elif ftype == "text" and frame.get("text"):
                     reply = str(frame["text"])
                 elif ftype == "done":
@@ -377,6 +455,7 @@ def create_overlay_app(history_path: Path = DEFAULT_HISTORY_PATH) -> FastAPI:
     stop_flag = threading.Event()
     cancel_flag = threading.Event()
     loop_ref: list[asyncio.AbstractEventLoop] = []
+    pending_approvals: dict[str, asyncio.Future[str]] = {}
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -413,6 +492,24 @@ def create_overlay_app(history_path: Path = DEFAULT_HISTORY_PATH) -> FastAPI:
         if loop_ref:
             asyncio.run_coroutine_threadsafe(_broadcast(), loop_ref[0])
 
+    async def request_approval(frame: dict[str, Any]) -> str:
+        rid = str(frame.get("request_id", ""))
+        if not rid or not loop_ref:
+            return "deny"
+        title, detail = _format_approval(str(frame.get("tool_name", "")), frame.get("args"))
+        fut: asyncio.Future[str] = loop_ref[0].create_future()
+        pending_approvals[rid] = fut
+        state["approval"] = {"request_id": rid, "title": title, "detail": detail}
+        asyncio.run_coroutine_threadsafe(_broadcast(), loop_ref[0])
+        try:
+            return await asyncio.wait_for(asyncio.shield(fut), timeout=60.0)
+        except TimeoutError:
+            return "deny"
+        finally:
+            pending_approvals.pop(rid, None)
+            state["approval"] = None
+            asyncio.run_coroutine_threadsafe(_broadcast(), loop_ref[0])
+
     @app.get("/", response_class=HTMLResponse)
     async def index() -> HTMLResponse:
         return HTMLResponse(OVERLAY_HTML)
@@ -446,6 +543,12 @@ def create_overlay_app(history_path: Path = DEFAULT_HISTORY_PATH) -> FastAPI:
                     if app.state.on_cancel is not None:
                         app.state.on_cancel()
                     push_update(new_state="IDLE_WAKE", text="Cancelled.")
+                elif action == "approval":
+                    rid = str(msg.get("request_id", ""))
+                    reply = str(msg.get("reply", "deny"))
+                    fut = pending_approvals.get(rid)
+                    if fut is not None and not fut.done() and loop_ref:
+                        loop_ref[0].call_soon_threadsafe(fut.set_result, reply)
                 elif action == "stop":
                     stop_flag.set()
         except WebSocketDisconnect:
@@ -456,6 +559,7 @@ def create_overlay_app(history_path: Path = DEFAULT_HISTORY_PATH) -> FastAPI:
     app.state.stop_flag = stop_flag
     app.state.cancel_flag = cancel_flag
     app.state.on_cancel = None
+    app.state.request_approval = request_approval
     return app
 
 
@@ -518,6 +622,7 @@ def _run_voice_thread(app: FastAPI) -> None:
         gw_url,
         gw_token,
         on_step=lambda msg: app.state.push_update(new_state="THINKING", text=msg),
+        on_approval=app.state.request_approval,
     )
 
     async def _responder(text: str) -> str:

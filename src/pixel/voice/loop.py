@@ -202,10 +202,10 @@ class VoiceLoop:
             return None
 
         if self.state == "LISTENING":
-            if (
-                self.require_wake_word
-                and not self.endpointer.is_speaking
-                and (ts - self._listen_started_at) > self.listen_timeout_s
+            elapsed_listen = ts - self._listen_started_at
+            if self.require_wake_word and (
+                (not self.endpointer.is_speaking and elapsed_listen > self.listen_timeout_s)
+                or elapsed_listen > max(self.listen_timeout_s * 3, 30.0)
             ):
                 self.endpointer.reset()
                 self.state = "IDLE_WAKE"

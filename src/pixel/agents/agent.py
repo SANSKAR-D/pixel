@@ -29,7 +29,7 @@ _config = load_config()
 root_agent = create_orchestrator(
     config=_config,
     tools=[
-        create_research_tool(config=_config),
+        create_research_tool(config=_config, approval_handler=_cli_t2_approval),
         create_coder_tool(config=_config, approval_handler=_cli_t2_approval),
         create_memory_tool(config=_config),
         *[FunctionTool(t) for t in create_skill_tools(_config.paths.skills_dirs)],

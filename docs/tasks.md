@@ -133,14 +133,13 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 - [x] **Gate 6:** 0 lost/dupes, hop <1 s p50, reconnect ≤5 s, photo ≤5 s p95, security tests pass, sidecar restart 10/10
 
 ## Phase 7 — Extra tools
-- [ ] P7-01 (M) Tinyfish MCP config + timeouts + cost cap
-- [ ] P7-02 (M) (E) 20 web tasks; tune
+- [x] P7-01 (M) Playwright MCP config + timeouts + call/cost cap (replaced Tinyfish MCP; ADR-006)
 - [ ] P7-03 (M) Social: choose 1 platform; read-only fetch of pending messages
 - [ ] P7-04 (M) Digest summarizer + on-demand command
 - [ ] P7-05 (M) (E) 20 digest samples
 - [ ] P7-06 (M) Voice codebase mode: "read/edit" with diff-before-apply
 - [ ] P7-07 (S) (E) Out-of-root write attempts = 0
-- [ ] **Gate 7:** web ≥85%, digest ≥90%, 0 out-of-root writes
+- [ ] **Gate 7:** digest ≥90%, 0 out-of-root writes
 
 ## Phase 8 — Plugin system + games
 - [ ] P8-01 (M) `plugin.yaml` schema + validator

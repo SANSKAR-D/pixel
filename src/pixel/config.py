@@ -164,6 +164,8 @@ class McpServerConfig(BaseModel):
     headers: dict[str, str] = Field(default_factory=dict)
     timeout: float = 5.0
     tool_filter: list[str] | None = None
+    max_calls_per_turn: int | None = None
+    max_cost_usd: float | None = None
 
 
 class PixelConfig(BaseModel):

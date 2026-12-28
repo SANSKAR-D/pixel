@@ -85,7 +85,7 @@ def create_app(
         resolved_agent = create_orchestrator(
             config=cfg,
             tools=[
-                create_research_tool(config=cfg),
+                create_research_tool(config=cfg, approval_manager=manager),
                 create_coder_tool(config=cfg, approval_manager=manager),
                 create_memory_tool(config=cfg),
                 create_device_tool(config=cfg),

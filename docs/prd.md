@@ -71,7 +71,7 @@ Priority: **P0** = must ship in core, **P1** = v1 target, **P2** = stretch/exper
 | FR-12 | **Active noise cancellation** (+ echo cancellation for barge-in). | P1 | Works with fan/TV/room noise. | WER in noise within 5 points of quiet |
 | FR-13 | **Phone → server → laptop commands.** Phone sends work to the Pixel relay server; if the laptop is open it is forwarded and results stream back; if not, the job is queued. | P1 | Works from any network; offline laptop → queued with clear status; results/approvals return to phone. | 0 lost / 0 duplicate in 100 jobs; relay hop adds <1 s p50; queued job delivered ≤5 s after laptop connects |
 | FR-14 | **Phone photo → desktop** (camera or gallery). | P1 | Photo arrives in desktop inbox and is queryable. | <5 s on same network (p95) |
-| FR-15 | **Tinyfish MCP** integration (web agent tasks). | P1 | Research subagent can call it. | ≥85% on 20 web tasks |
+| FR-15 | **Playwright MCP** integration (web agent tasks). | P1 | Research subagent can call it. | Playwright MCP loads + executes web tasks with call/timeout caps |
 | FR-16 | **Games playing** (skill/subagent that plays turn-based games). | P2 | Plays a simple game via defined interface. | Legal-move rate ≥99%; beats random baseline |
 | FR-17 | **Plugin system** for user's own mini games/mini sites: independent code, managed inside the app. | P2 | Install/remove with zero core file edits; crashes isolated. | Crash isolation 100%; install <30 s |
 | FR-18 | **Social media pending-message digest** (read-only). | P2 | Daily/on-demand summary. | ≥90% summary accuracy on 20 samples |

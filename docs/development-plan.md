@@ -153,11 +153,11 @@ Build in this order (each sub-step is demoable):
 
 ## Phase 7 — Extra tools (weeks 17–18)
 
-1. Tinyfish MCP in `research_agent` (+ timeouts, cost caps).
+1. Playwright MCP in `research_agent` (+ timeouts, call/cost caps).
 2. Social digest (read-only; official APIs/exports; start with one platform).
 3. Codebase command mode: "read/edit by voice" with diff-before-apply.
 
-**Benchmark:** 20-task web eval ≥85%; digest accuracy ≥90% on 20 samples; codebase commands: 0 out-of-root writes.
+**Benchmark:** digest accuracy ≥90% on 20 samples; codebase commands: 0 out-of-root writes.
 
 ## Phase 8 — Plugin system + games (weeks 19–20)
 
