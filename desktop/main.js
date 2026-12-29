@@ -37,7 +37,7 @@ function createMainWindowOptions({
     minWidth: 420,
     minHeight: 560,
     title: "Pixel",
-    backgroundColor: "#0f1117",
+    backgroundColor: "#E4E4E2",
     webPreferences: {
       preload: preloadPath,
       contextIsolation: true,

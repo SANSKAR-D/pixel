@@ -12,7 +12,7 @@
 
 ## 1. Summary
 
-Pixel is a **voice-first, multi-agent personal assistant** that runs on your laptop (host) and your phone (client). One **orchestrator** is the only component that listens to you; it plans, then delegates work to specialist **subagents** (coding, research, memory, device, games/plugins, social). Pixel can drive a coding-agent CLI, use MCP tools, keep an **editable long-term memory**, ask for **human approval (HITL)** before risky actions, and be interrupted mid-speech by *your* voice only.
+Pixel is a **voice-first, multi-agent personal assistant** that runs on your laptop (host) and your phone (client). One **orchestrator** is the only component that listens to you; it plans, then delegates work to specialist **subagents** (coding, research, memory, device, games). Pixel can drive a coding-agent CLI, use MCP tools, keep an **editable long-term memory**, ask for **human approval (HITL)** before risky actions, and be interrupted mid-speech by *your* voice only.
 
 ## 2. Problem & motivation
 
@@ -26,7 +26,7 @@ Pixel is a **voice-first, multi-agent personal assistant** that runs on your lap
 1. A trustworthy agent loop: **plan → delegate → act → verify**, with approvals and guardrails.
 2. Natural voice UX: custom wake word, speaker-specific barge-in, noise-robust.
 3. One assistant across phone + laptop with shared memory.
-4. Extensible: skills, MCP tools, and an isolated plugin system for mini games/sites.
+4. Extensible: skills and MCP tools.
 5. **Measurable quality**: every feature has a benchmark and an automated eval.
 
 ## 4. Non-goals (v1)
@@ -47,8 +47,7 @@ Single primary user: the owner (student developer).
 | S2 | Pixel is reading a long answer; user says "stop" → Pixel stops within 300 ms and listens until the user finishes. A TV in the background does **not** interrupt it. |
 | S3 | User snaps a photo on the phone → it appears on the laptop's Pixel inbox; "what's in the photo I just took?" |
 | S4 | "Remember that I prefer FastAPI." → memory file updated; user can open and edit the memory file/UI directly. |
-| S5 | "Any pending messages?" → read-only social digest. |
-| S6 | "Install the snake game plugin." → plugin runs inside the app, isolated from core code. |
+| S6 | "Play tic-tac-toe." → `games_agent` plays a turn-based game with legal moves. |
 
 ## 6. Functional requirements
 
@@ -73,8 +72,6 @@ Priority: **P0** = must ship in core, **P1** = v1 target, **P2** = stretch/exper
 | FR-14 | **Phone photo → desktop** (camera or gallery). | P1 | Photo arrives in desktop inbox and is queryable. | <5 s on same network (p95) |
 | FR-15 | **Playwright MCP** integration (web agent tasks). | P1 | Research subagent can call it. | Playwright MCP loads + executes web tasks with call/timeout caps |
 | FR-16 | **Games playing** (skill/subagent that plays turn-based games). | P2 | Plays a simple game via defined interface. | Legal-move rate ≥99%; beats random baseline |
-| FR-17 | **Plugin system** for user's own mini games/mini sites: independent code, managed inside the app. | P2 | Install/remove with zero core file edits; crashes isolated. | Crash isolation 100%; install <30 s |
-| FR-18 | **Social media pending-message digest** (read-only). | P2 | Daily/on-demand summary. | ≥90% summary accuracy on 20 samples |
 | FR-19 | **Local decision model** (router/risk classifier) vs LLM. | P2 | Report comparing accuracy/latency/cost. | Keep if within 3% accuracy and ≥3× faster |
 
 ## 7. Non-functional requirements
@@ -85,10 +82,10 @@ Priority: **P0** = must ship in core, **P1** = v1 target, **P2** = stretch/exper
 | Privacy | Audio, speaker embeddings, memory stored locally; only text/context sent to Gemini; relay holds jobs/photos only until delivered (TTL) and logs no payload content; no audio retention by default |
 | Safety | Risk tiers (T0 read, T1 reversible write, T2 destructive/external) enforced in code, not prompts |
 | Resource | Local models fit 6 GB VRAM total (ASR + embeddings + speaker-ID + router) while leaving headroom for the OS/IDE |
-| Reliability | Subagent/plugin crash never takes down orchestrator; graceful degradation when offline |
+| Reliability | Subagent crash never takes down orchestrator; graceful degradation when offline |
 | Observability | Per-turn trace: STT, LLM, tool, TTS latency; token/cost counters |
 | Cost | Default to Gemini Flash-tier model; Pro-tier only for hard planning; daily budget cap |
-| Maintainability | Core and plugins separate; config over code; typed Python (pydantic), tests in CI |
+| Maintainability | Config over code; typed Python (pydantic), tests in CI |
 
 ## 8. Success metrics
 
@@ -104,7 +101,6 @@ Priority: **P0** = must ship in core, **P1** = v1 target, **P2** = stretch/exper
 | Echo: Pixel hears its own TTS and interrupts itself | Acoustic echo cancellation + speaker verification gate; test early (Phase 5) |
 | Phone background mic limits | Phone v1 tap-to-talk; wake word on laptop |
 | LLM tool misuse / prompt injection | Code-level policy callbacks, sandbox roots, approvals, injection eval set |
-| Social platform ToS/API limits | Read-only, official APIs/exports only; P2 |
 | 6 GB VRAM ceiling | Small/int8 models, CPU TTS, lazy-load; Gemini for reasoning |
 | Scope creep | Phase gates: next phase starts only after benchmark passes |
 | Gemini/ADK API changes | Pin versions; thin adapter layer; verify against current docs each phase |
@@ -115,7 +111,6 @@ Priority: **P0** = must ship in core, **P1** = v1 target, **P2** = stretch/exper
 2. Gemini via **AI Studio API key** (assumed) vs Vertex AI.
 3. Platform: **Electron desktop app** hosts the core; phone is a web app that talks to a **relay server**, which forwards jobs to the laptop when it is open (outbound WSS from laptop). *(Decided.)*
 4. Coding agent: **opencode** *(decided)*, wrapped by a backend-agnostic interface; native harness only as a later experiment. Open: which Gemini model/tier for coding and the cost cap per task.
-5. Which social platforms for FR-18.
 6. Offline laptop: jobs **queue** until the laptop is online *(decided)*; optional cloud-lite chat mode later.
 7. Where to host the relay (Fly.io / Render / Railway / VPS) and domain name.
 8. Add end-to-end encryption between phone and laptop in v1 or later?

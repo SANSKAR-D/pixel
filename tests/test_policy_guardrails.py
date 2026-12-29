@@ -48,6 +48,7 @@ class PolicyGuardrailsTests(unittest.TestCase):
         self.assertEqual(get_tool_tier("shell_exec", config=cfg), "T2")
         self.assertEqual(get_tool_tier("fs_read", config=cfg), "T0")
         self.assertTrue(is_tool_allowed("coder_agent", "fs_patch", config=cfg))
+        self.assertEqual(get_tool_tier("fs_patch", config=cfg), "T2")
         self.assertFalse(is_tool_allowed("memory_agent", "shell_exec", config=cfg))
 
         custom = PixelConfig(

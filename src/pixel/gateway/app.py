@@ -25,6 +25,7 @@ from google.genai import types
 
 from pixel.agents.coder import create_coder_tool
 from pixel.agents.device import create_device_tool
+from pixel.agents.games import create_games_tool
 from pixel.agents.memory import create_memory_tool
 from pixel.agents.orchestrator import create_orchestrator
 from pixel.agents.research import create_research_tool
@@ -36,6 +37,7 @@ from pixel.policy import (
     make_t2_before_tool_callback,
 )
 from pixel.tools import create_skill_tools, create_t2_tools
+from pixel.tools.games import GAME_ALIASES, RockPaperScissorsGame, make_game
 from pixel.tools.inbox import save_inbox_attachment
 
 from .relay_client import RelayClient
@@ -89,6 +91,7 @@ def create_app(
                 create_coder_tool(config=cfg, approval_manager=manager),
                 create_memory_tool(config=cfg),
                 create_device_tool(config=cfg),
+                create_games_tool(config=cfg),
                 *[FunctionTool(t) for t in create_skill_tools(cfg.paths.skills_dirs)],
                 *[FunctionTool(t) for t in create_t2_tools(allowed_roots=cfg.paths.allowed_roots)],
             ],
@@ -262,6 +265,41 @@ def create_app(
             return {"history": data if isinstance(data, list) else []}
         except Exception:
             return {"history": []}
+
+    app.state.games: dict[str, Any] = {}
+
+    def _get_game(game_name: str) -> Any:
+        key = GAME_ALIASES.get(game_name.strip().lower())
+        if key is None:
+            raise HTTPException(status_code=404, detail=f"Unknown game: {game_name}")
+        if key not in app.state.games:
+            app.state.games[key] = make_game(key)
+        return app.state.games[key]
+
+    @app.get("/local/games/{game_name}")
+    async def local_game_state(game_name: str, request: Request) -> dict[str, Any]:
+        _check_local_token(request)
+        return _get_game(game_name).state()
+
+    @app.post("/local/games/{game_name}/move")
+    async def local_game_move(game_name: str, request: Request) -> dict[str, Any]:
+        _check_local_token(request)
+        body = await request.json()
+        move = str((body or {}).get("move", ""))
+        g = _get_game(game_name)
+        res = g.step(move)
+        if not res["ok"] or res.get("over") or isinstance(g, RockPaperScissorsGame):
+            return res
+        return g.auto_reply()
+
+    @app.post("/local/games/{game_name}/reset")
+    async def local_game_reset(game_name: str, request: Request) -> dict[str, Any]:
+        _check_local_token(request)
+        key = GAME_ALIASES.get(game_name.strip().lower())
+        if key is None:
+            raise HTTPException(status_code=404, detail=f"Unknown game: {game_name}")
+        app.state.games[key] = make_game(key)
+        return app.state.games[key].state()
 
     @app.post("/local/upload")
     async def local_upload(

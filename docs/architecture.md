@@ -30,14 +30,12 @@ flowchart TB
       MEM[memory_agent]
       DEV[device_agent]
       GAME[games_agent]
-      SOC[social_agent]
       ORCH --> CODER & RES & MEM & DEV & GAME & SOC
     end
     POL[Policy engine\nguardrail callbacks]
     HITL[Approval manager]
     MS[(Memory store\nmarkdown + SQLite + vectors)]
     SS[(Session store\nSQLite)]
-    PM[Plugin manager]
     ROUTER[Local decision model\n(P2 experiment)]
     EVAL[Eval + trace harness]
   end
@@ -47,7 +45,6 @@ flowchart TB
     MCP1[Playwright MCP]
     MCP2[Other MCP servers]
     CLI[opencode\nheadless server]
-    PLUG[Plugins\n(games / mini sites)]
   end
 
   PUI <--> RELAY
@@ -87,7 +84,6 @@ flowchart TB
 - `WS /ws/session` — bidirectional events (text, audio chunks for phone, approvals, status).
 - `POST /upload/photo` — phone photo ingestion.
 - `GET/PUT /memory/*` — memory UI/API.
-- `GET /plugins`, `POST /plugins/install` — plugin management; reverse proxy `/plugins/<name>/*`.
 - Auth: shared secret/token + device pairing; reachable via LAN or Tailscale.
 
 Event envelope (JSON):
@@ -105,8 +101,7 @@ Event envelope (JSON):
 | `research_agent` | Web research | Playwright MCP, search tool | T0 |
 | `memory_agent` | Curate memory (add/edit/forget/summarize) | `mem_add`, `mem_edit`, `mem_delete`, `mem_search` | T1 |
 | `device_agent` | Photos inbox, files, OS actions | `inbox_list`, `inbox_describe`, `open_app` | T1–T2 |
-| `games_agent` | Play games / run plugin games | `game_step`, plugin tools | T0–T1 |
-| `social_agent` | Read-only pending message digest | `social_fetch_pending` | T0 |
+| `games_agent` | Play turn-based games | `game_state`, `game_step` | T0–T1 |
 
 **Delegation choice:** use `AgentTool` (subagent as a tool) so the orchestrator keeps control of the turn and can call several subagents in parallel; use ADK `sub_agents`/transfer only where a conversational hand-off is desired (e.g., long coding dialogue). Record in ADR-003.
 
@@ -194,16 +189,10 @@ GET  /presence
 ```
 Stack: FastAPI + SQLite/Postgres, deployed on a small always-on host behind TLS (Fly.io / Render / Railway / small VPS — check current free tiers).
 
-### 3.8 Plugin system (mini games / mini sites)
 ```
-~/.pixel/plugins/<name>/
-  plugin.yaml      # name, type: game|site, entry cmd, port, permissions, voice triggers
   app/…            # independent code (any stack)
   INSTRUCTIONS.md  # how Pixel should use/operate it
 ```
-- Plugin manager: install (copy + validate manifest), start/stop as subprocess on a free port, health-check, restart on crash, **reverse proxy** under `/plugins/<name>/` so it appears inside the Pixel app.
-- Plugins cannot import core code; they talk to Pixel only via a small HTTP/WS plugin API (`/api/plugin/…`) with scoped permissions.
-- "Author a plugin" skill writes only inside the plugin folder; install is a T2 action.
 
 ### 3.9 Local decision model (P2)
 Small classifier (sentence embeddings + logistic regression/MLP, optional tiny fine-tuned model) for: (a) agent routing, (b) risk tier, (c) command-vs-chatter detection. Runs as a pre-router: high-confidence → shortcut; low-confidence → LLM. Evaluated head-to-head vs Gemini Flash on a labeled set.
@@ -270,7 +259,6 @@ Useful flags: `--dir` (work directory), `--model provider/model`, `--agent`, `--
   sessions.sqlite        # ADK sessions
   inbox/photos/
   speaker/owner.npy      # speaker embedding (local only)
-  plugins/
   logs/traces.jsonl
 skills/                  # in repo or ~/.pixel/skills
 ```
@@ -291,7 +279,6 @@ pixel/
     hitl/           # approval manager
     memory/         # service.py, indexer.py, watcher.py
     voice/          # anc.py, vad.py, wakeword.py, speaker.py, stt.py, tts.py, barge.py
-    plugins/        # manager.py, proxy.py
     router/         # local decision model
     telemetry/
   skills/

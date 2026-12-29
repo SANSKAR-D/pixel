@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { decryptText, encryptText } from "./e2ee";
 import { MarkdownText } from "./markdown";
+import { ArcheryGame } from "./ArcheryGame";
 import {
   clearPendingJobs,
   deleteJob,
@@ -93,6 +94,11 @@ function formatApprovalSummary(toolName: string, args: Record<string, unknown> =
       return { title: "Run shell command", detail: str("command") || undefined };
     case "fs_delete":
       return { title: "Delete file", detail: str("path") || undefined };
+    case "fs_patch":
+      return {
+        title: `Edit ${str("path") || "file"}`,
+        detail: str("diff") || undefined,
+      };
     case "git_push":
       return { title: "Push git changes" };
     case "code_task_apply":
@@ -162,7 +168,98 @@ function makeId(prefix: string): string {
 export default function App() {
   const isDesktop = Boolean(window.pixelDesktop) || location.hostname === "127.0.0.1";
   const [mode, setMode] = useState<"desktop" | "phone">(isDesktop ? "desktop" : "phone");
-  const [tab, setTab] = useState<"chat" | "jobs" | "voice-history" | "phone-history">("chat");
+function RpsIcon({ move, size = 34 }: { move: "rock" | "paper" | "scissors"; size?: number }) {
+  if (move === "rock") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M8 11V6a1.5 1.5 0 0 1 3 0v4" />
+        <path d="M11 9.5V5.5a1.5 1.5 0 0 1 3 0v4" />
+        <path d="M14 10V6.5a1.5 1.5 0 0 1 3 0v5.5" />
+        <path d="M17 11.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-2.5a5.5 5.5 0 0 1-5-3.2L5 13.5a1.5 1.5 0 0 1 2.6-1.5L8 12.5" />
+      </svg>
+    );
+  }
+  if (move === "paper") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7 11V4.5a1.5 1.5 0 0 1 3 0V11" />
+        <path d="M10 11V3.5a1.5 1.5 0 0 1 3 0V11" />
+        <path d="M13 11V4.5a1.5 1.5 0 0 1 3 0V12" />
+        <path d="M16 12V7.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-5.4-3.4L4.2 14a1.5 1.5 0 0 1 2.6-1.5L7 13" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="6.5" cy="17.5" r="2.5" />
+      <circle cx="17.5" cy="17.5" r="2.5" />
+      <path d="M8.5 15.5 18 4" />
+      <path d="M15.5 15.5 6 4" />
+    </svg>
+  );
+}
+
+function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "archery" }) {
+  if (id === "archery") {
+    return (
+      <div className="preview-archery" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="24" fill="#141414" />
+          <circle cx="32" cy="32" r="17" fill="#F5B742" />
+          <circle cx="32" cy="32" r="10" fill="#F26A1B" />
+          <circle cx="32" cy="32" r="4" fill="#D93B1F" />
+          <line x1="8" y1="52" x2="31" y2="33" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+          <polygon points="33,31 26,33 29,37" fill="#FFFFFF" />
+        </svg>
+      </div>
+    );
+  }
+  if (id === "tictactoe") {
+    const marks = ["X", " ", "O", " ", "X", " ", "O", " ", "X"];
+    return (
+      <div className="preview-ttt" aria-hidden="true">
+        {marks.map((m, i) => (
+          <span key={i} className={m === "X" ? "x" : m === "O" ? "o" : ""}>
+            {m === " " ? "" : m}
+          </span>
+        ))}
+      </div>
+    );
+  }
+  if (id === "connect4") {
+    const slots = [
+      " ", " ", " ", " ", " ",
+      " ", " ", "O", " ", " ",
+      " ", "X", "O", "X", " ",
+      "X", "O", "X", "O", " ",
+    ];
+    return (
+      <div className="preview-c4" aria-hidden="true">
+        {slots.map((s, i) => (
+          <span key={i} className={s === "X" ? "x" : s === "O" ? "o" : ""} />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="preview-rps" aria-hidden="true">
+      <span className="rps-chip"><RpsIcon move="rock" size={22} /></span>
+      <span className="rps-chip accent"><RpsIcon move="paper" size={22} /></span>
+      <span className="rps-chip"><RpsIcon move="scissors" size={22} /></span>
+    </div>
+  );
+}
+
+  const [tab, setTab] = useState<"chat" | "jobs" | "voice-history" | "phone-history" | "games">("chat");
+  const [hoverCol, setHoverCol] = useState<number | null>(null);
+  const [activeGame, setActiveGame] = useState<"tictactoe" | "connect4" | "rps" | "archery" | null>(null);
+  const [gameBoard, setGameBoard] = useState<string[]>(Array(9).fill(" "));
+  const [gameWinner, setGameWinner] = useState<string | null>(null);
+  const [rpsInfo, setRpsInfo] = useState<{ user?: string; pixel?: string; round?: number }>({});
+  const [newC4Cells, setNewC4Cells] = useState<number[]>([]);
+  const [winCells, setWinCells] = useState<number[]>([]);
+  const [gameBusy, setGameBusy] = useState(false);
+  const [gameScore, setGameScore] = useState<{ x: number; o: number; d: number }>({ x: 0, o: 0, d: 0 });
   const [voiceHistory, setVoiceHistory] = useState<Array<{ role: string; text: string; ts?: number }>>([]);
   const [phoneHistory, setPhoneHistory] = useState<RelayJob[]>([]);
   const [selectedPhoneSession, setSelectedPhoneSession] = useState<string | null>(null);
@@ -584,6 +681,115 @@ export default function App() {
     }
   }
 
+  async function getLocalGateway(): Promise<{ base: string; token: string }> {
+    const base = window.pixelDesktop ? await window.pixelDesktop.getGatewayUrl() : location.origin;
+    const token = window.pixelDesktop ? await window.pixelDesktop.getLocalToken() : "";
+    return { base: base.replace(/\/$/, ""), token };
+  }
+
+  async function refreshGames(game: "tictactoe" | "connect4" | "rps" | "archery" | null = activeGame) {
+    if (mode !== "desktop" || !game || game === "archery") return;
+    try {
+      const { base, token } = await getLocalGateway();
+      const resp = await fetch(`${base}/local/games/${game}`, {
+        headers: token ? { "x-pixel-token": token } : {},
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      setGameBoard(Array.isArray(data.board) ? data.board : []);
+      setNewC4Cells([]);
+      setWinCells(Array.isArray(data.winning_cells) ? data.winning_cells : []);
+      setGameWinner(data.winner ?? null);
+      setRpsInfo({ user: data.last_user ?? undefined, pixel: data.last_pixel ?? undefined });
+    } catch {}
+  }
+
+  async function playGameMove(move: string) {
+    if (!activeGame || gameBusy || (activeGame !== "rps" && gameWinner)) return;
+    setGameBusy(true);
+    try {
+      const { base, token } = await getLocalGateway();
+      const resp = await fetch(`${base}/local/games/${activeGame}/move`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { "x-pixel-token": token } : {}),
+        },
+        body: JSON.stringify({ move }),
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const finalBoard: string[] = Array.isArray(data.board) ? data.board : [];
+      const w = data.winner ?? null;
+      const wCells: number[] = Array.isArray(data.winning_cells) ? data.winning_cells : [];
+
+      if (activeGame === "rps") {
+        setRpsInfo((prev) => ({
+          user: data.last_user,
+          pixel: data.last_pixel,
+          round: (prev.round || 0) + 1,
+        }));
+        setGameWinner(w);
+        if (w === "X") setGameScore((s) => ({ ...s, x: s.x + 1 }));
+        else if (w === "O") setGameScore((s) => ({ ...s, o: s.o + 1 }));
+        else if (w === "draw") setGameScore((s) => ({ ...s, d: s.d + 1 }));
+        return;
+      }
+
+      const userMoves: number[] = [];
+      const pixelMoves: number[] = [];
+      for (let i = 0; i < finalBoard.length; i++) {
+        if ((gameBoard[i] ?? " ") === " " && finalBoard[i] !== " ") {
+          if (finalBoard[i] === "X") userMoves.push(i);
+          else pixelMoves.push(i);
+        }
+      }
+
+      if (userMoves.length > 0 && pixelMoves.length > 0) {
+        const midBoard = [...finalBoard];
+        for (const pi of pixelMoves) midBoard[pi] = " ";
+        setNewC4Cells(userMoves);
+        setGameBoard(midBoard);
+        await new Promise((r) => setTimeout(r, activeGame === "connect4" ? 360 : 220));
+      }
+
+      setNewC4Cells(pixelMoves.length > 0 ? pixelMoves : userMoves);
+      setGameBoard(finalBoard);
+      if (wCells.length > 0 && activeGame === "connect4") {
+        await new Promise((r) => setTimeout(r, 340));
+        setNewC4Cells([]);
+      }
+      setWinCells(wCells);
+      setGameWinner(w);
+      if (w === "X") setGameScore((s) => ({ ...s, x: s.x + 1 }));
+      else if (w === "O") setGameScore((s) => ({ ...s, o: s.o + 1 }));
+      else if (w === "draw") setGameScore((s) => ({ ...s, d: s.d + 1 }));
+    } finally {
+      setGameBusy(false);
+    }
+  }
+
+  async function resetGame(game: "tictactoe" | "connect4" | "rps" | "archery" | null = activeGame) {
+    if (!game || game === "archery") return;
+    setGameBusy(true);
+    try {
+      const { base, token } = await getLocalGateway();
+      const resp = await fetch(`${base}/local/games/${game}/reset`, {
+        method: "POST",
+        headers: token ? { "x-pixel-token": token } : {},
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      setGameBoard(Array.isArray(data.board) ? data.board : []);
+      setNewC4Cells([]);
+      setWinCells([]);
+      setGameWinner(data.winner ?? null);
+      setRpsInfo({});
+    } finally {
+      setGameBusy(false);
+    }
+  }
+
   async function refreshVoiceHistory() {
     try {
       const base = window.pixelDesktop ? await window.pixelDesktop.getGatewayUrl() : location.origin;
@@ -876,23 +1082,25 @@ export default function App() {
               >
                 {t.title || "New chat"}
               </button>
-              {threads.length > 1 && (
-                <button
-                  type="button"
-                  className="history-del"
-                  aria-label={`Delete ${t.title}`}
-                  onClick={() => {
-                    setThreads((prev) => {
-                      const next = prev.filter((x) => x.id !== t.id);
-                      localStorage.setItem(THREADS_KEY, JSON.stringify(next));
-                      if (activeThreadId === t.id && next[0]) setActiveThreadId(next[0].id);
-                      return next;
-                    });
-                  }}
-                >
-                  ×
-                </button>
-              )}
+              <button
+                type="button"
+                className="history-del"
+                aria-label={`Delete ${t.title}`}
+                onClick={() => {
+                  setThreads((prev) => {
+                    const remaining = prev.filter((x) => x.id !== t.id);
+                    const next =
+                      remaining.length > 0
+                        ? remaining
+                        : [{ id: makeId("t"), title: "New chat", updatedAt: Date.now(), messages: [] }];
+                    localStorage.setItem(THREADS_KEY, JSON.stringify(next));
+                    if (activeThreadId === t.id && next[0]) setActiveThreadId(next[0].id);
+                    return next;
+                  });
+                }}
+              >
+                ×
+              </button>
             </div>
           ))}
         </div>
@@ -934,6 +1142,18 @@ export default function App() {
                 }}
               >
                 <span>Phone Sessions</span>
+              </button>
+              <button
+                type="button"
+                className={`tray-btn ${tab === "games" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "games" ? "chat" : "games";
+                  setTab(next);
+                  setActiveGame(null);
+                  if (window.innerWidth < 768) setSidebarOpen(false);
+                }}
+              >
+                <span>Games</span>
               </button>
             </>
           )}
@@ -987,7 +1207,9 @@ export default function App() {
                       ? "Voice Overlay History"
                       : tab === "phone-history"
                         ? "Phone Sessions"
-                        : activeThread?.title || "Pixel"
+                        : tab === "games"
+                          ? "Games"
+                          : activeThread?.title || "Pixel"
                 }
               >
                 {tab === "jobs"
@@ -996,7 +1218,9 @@ export default function App() {
                     ? "Voice Overlay History"
                     : tab === "phone-history"
                       ? "Phone Sessions"
-                      : activeThread?.title || "Pixel"}
+                      : tab === "games"
+                        ? "Games"
+                        : activeThread?.title || "Pixel"}
               </h1>
             </div>
             <div className="topbar-right">
@@ -1168,6 +1392,266 @@ export default function App() {
               </div>
               );
             })}
+        </main>
+      ) : tab === "games" ? (
+        <main className="main-area">
+          {activeGame === null ? (
+            <div className="games-lobby">
+              <div className="games-lobby-head">
+                <h2 className="games-lobby-title">Choose a game</h2>
+                <p className="games-lobby-sub">Play turn-based games against Pixel</p>
+              </div>
+              <div className="games-grid">
+                {(
+                  [
+                    {
+                      id: "tictactoe" as const,
+                      name: "Tic Tac Toe",
+                      desc: "Classic 3×3 grid against optimal minimax",
+                      badge: "3×3",
+                    },
+                    {
+                      id: "connect4" as const,
+                      name: "Connect Four",
+                      desc: "Drop discs and align four in a row",
+                      badge: "6×7",
+                    },
+                    {
+                      id: "rps" as const,
+                      name: "Rock Paper Scissors",
+                      desc: "Quick head-to-head rounds with Pixel",
+                      badge: "1v1",
+                    },
+                    {
+                      id: "archery" as const,
+                      name: "Archery 2D",
+                      desc: "2D bow physics with wind vs Medium / Hard bot",
+                      badge: "2D",
+                    },
+                  ]
+                ).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    className="game-choice-card"
+                    onClick={() => {
+                      setActiveGame(g.id);
+                      setGameScore({ x: 0, o: 0, d: 0 });
+                      setRpsInfo({});
+                      setWinCells([]);
+                      setNewC4Cells([]);
+                      setGameWinner(null);
+                      setGameBoard(
+                        g.id === "tictactoe"
+                          ? Array(9).fill(" ")
+                          : g.id === "connect4"
+                            ? Array(42).fill(" ")
+                            : [],
+                      );
+                      resetGame(g.id);
+                    }}
+                  >
+                    <div className="game-choice-preview">
+                      <GameCardPreview id={g.id} />
+                    </div>
+                    <div className="game-choice-top">
+                      <strong className="game-choice-name">{g.name}</strong>
+                      <span className="game-choice-play">Play →</span>
+                    </div>
+                    <span className="game-choice-desc">{g.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : activeGame === "archery" ? (
+            <ArcheryGame onBack={() => setActiveGame(null)} />
+          ) : (
+            <div className="game-panel">
+              <div className="game-nav">
+                <button
+                  type="button"
+                  className="btn-secondary game-back"
+                  onClick={() => setActiveGame(null)}
+                >
+                  ← All Games
+                </button>
+                <button
+                  type="button"
+                  className={gameWinner && activeGame !== "rps" ? "btn-play-again" : ""}
+                  onClick={() => resetGame(activeGame)}
+                  disabled={gameBusy}
+                >
+                  {gameWinner && activeGame !== "rps" ? "Play Again" : "New Game"}
+                </button>
+              </div>
+              <div className="game-head">
+                <h2 className="game-title">
+                  {activeGame === "tictactoe"
+                    ? "Tic Tac Toe"
+                    : activeGame === "connect4"
+                      ? "Connect Four"
+                      : "Rock Paper Scissors"}
+                </h2>
+                <span
+                  className={`game-status-pill ${
+                    gameWinner === "X" ? "win" : gameWinner === "O" ? "lose" : ""
+                  }`}
+                >
+                  {gameWinner === "X"
+                    ? "You win"
+                    : gameWinner === "O"
+                      ? "Pixel wins"
+                      : gameWinner === "draw"
+                        ? "Draw"
+                        : activeGame === "rps"
+                          ? "Pick a move"
+                          : "Your turn (X)"}
+                </span>
+              </div>
+              <div className="ttt-score">
+                <span className="score-pill you">You · {gameScore.x}</span>
+                <span className="score-pill">Draws · {gameScore.d}</span>
+                <span className="score-pill pixel">Pixel · {gameScore.o}</span>
+              </div>
+              <div className="game-stage">
+                {activeGame === "tictactoe" && (
+                  <div className="ttt-grid" role="grid" aria-label="Tic Tac Toe board">
+                    {gameBoard.map((cell, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={`ttt-cell ${cell === "X" ? "x" : cell === "O" ? "o" : "empty"} ${
+                          winCells.includes(idx) ? "win-cell" : ""
+                        }`}
+                        disabled={gameBusy || Boolean(gameWinner) || cell !== " "}
+                        aria-label={`Square ${idx}, ${cell === " " ? "empty" : cell}`}
+                        onClick={() => playGameMove(String(idx))}
+                      >
+                        <span className="ttt-mark">{cell === " " ? "" : cell}</span>
+                        {cell === " " && !gameWinner && <span className="ttt-ghost" aria-hidden="true">X</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {activeGame === "connect4" && (
+                  <div className="c4-stage" onMouseLeave={() => setHoverCol(null)}>
+                    <div className="c4-drop-bar" aria-hidden="true">
+                      {Array.from({ length: 7 }, (_, col) => (
+                        <span
+                          key={col}
+                          className={`c4-drop-disc ${
+                            hoverCol === col && !gameWinner && gameBoard[col] === " " ? "show" : ""
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="c4-grid" role="grid" aria-label="Connect Four board">
+                      {gameBoard.map((cell, idx) => {
+                        const col = idx % 7;
+                        const row = Math.floor(idx / 7);
+                        const isNew = newC4Cells.includes(idx);
+                        return (
+                          <button
+                            key={isNew ? `${idx}-${gameBoard.filter((c) => c !== " ").length}` : idx}
+                            type="button"
+                            style={isNew ? ({ "--drop-rows": row + 1 } as React.CSSProperties) : undefined}
+                            className={`c4-cell ${cell === "X" ? "x" : cell === "O" ? "o" : ""} ${
+                              isNew ? "dropping" : ""
+                            } ${winCells.includes(idx) ? "win-cell" : ""} ${
+                              hoverCol === col && !gameWinner && gameBoard[col] === " " ? "col-hover" : ""
+                            }`}
+                            disabled={gameBusy || Boolean(gameWinner) || gameBoard[col] !== " "}
+                            aria-label={`Column ${col + 1}, ${cell === " " ? "empty" : cell}`}
+                            onMouseEnter={() => setHoverCol(col)}
+                            onClick={() => playGameMove(String(col))}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {gameWinner && activeGame !== "rps" && (
+                  <div className="game-over-overlay" role="dialog" aria-label="Game result">
+                    <div className="game-over-card">
+                      <h3 className="game-over-title">
+                        {gameWinner === "X" ? "You win" : gameWinner === "O" ? "Pixel wins" : "Draw"}
+                      </h3>
+                      <p className="game-over-sub">
+                        You {gameScore.x} · Draws {gameScore.d} · Pixel {gameScore.o}
+                      </p>
+                      <div className="game-over-actions">
+                        <button type="button" className="btn-secondary" onClick={() => setActiveGame(null)}>
+                          Back
+                        </button>
+                        <button type="button" className="btn-play-again" onClick={() => resetGame(activeGame)}>
+                          Play Again
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              {activeGame === "rps" && (
+                <div className="rps-wrap">
+                  <div className="rps-arena">
+                    <div className={`rps-fighter ${gameWinner === "X" ? "winner" : ""}`}>
+                      <span className="rps-who">You</span>
+                      <div className="rps-avatar">
+                        {rpsInfo.user ? (
+                          <div key={`u-${rpsInfo.round || 0}`} className="rps-reel">
+                            {(["rock", "paper", "scissors", "rock", "paper", "scissors", rpsInfo.user] as const).map(
+                              (mv, i) => (
+                                <span key={i} className="rps-reel-item">
+                                  <RpsIcon move={mv as "rock" | "paper" | "scissors"} size={36} />
+                                </span>
+                              ),
+                            )}
+                          </div>
+                        ) : (
+                          <span className="rps-q">?</span>
+                        )}
+                      </div>
+                      <span className="rps-pick-label">{rpsInfo.user || "Ready"}</span>
+                    </div>
+                    <span className="rps-vs-badge">VS</span>
+                    <div className={`rps-fighter ${gameWinner === "O" ? "winner" : ""}`}>
+                      <span className="rps-who">Pixel</span>
+                      <div className="rps-avatar pixel">
+                        {rpsInfo.pixel ? (
+                          <div key={`p-${rpsInfo.round || 0}`} className="rps-reel rps-reel-slow">
+                            {(["scissors", "rock", "paper", "scissors", "rock", "paper", rpsInfo.pixel] as const).map(
+                              (mv, i) => (
+                                <span key={i} className="rps-reel-item">
+                                  <RpsIcon move={mv as "rock" | "paper" | "scissors"} size={36} />
+                                </span>
+                              ),
+                            )}
+                          </div>
+                        ) : (
+                          <span className="rps-q">?</span>
+                        )}
+                      </div>
+                      <span className="rps-pick-label">{rpsInfo.pixel || "Waiting"}</span>
+                    </div>
+                  </div>
+                  <div className="rps-btns">
+                    {(["rock", "paper", "scissors"] as const).map((mv) => (
+                      <button
+                        key={mv}
+                        type="button"
+                        className={`rps-btn ${rpsInfo.user === mv ? "picked" : ""}`}
+                        disabled={gameBusy}
+                        onClick={() => playGameMove(mv)}
+                      >
+                        <RpsIcon move={mv} size={28} />
+                        <span>{mv[0].toUpperCase() + mv.slice(1)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </main>
       ) : tab === "voice-history" ? (
         <main className="main-area">
@@ -1402,6 +1886,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {tab === "chat" && (
       <div className="composer-wrap">
         <form className="composer" onSubmit={handleSubmit}>
           {pendingPhoto && (
@@ -1514,6 +1999,7 @@ export default function App() {
           </div>
         </form>
       </div>
+      )}
       </div>
     </div>
   );

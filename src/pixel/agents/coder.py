@@ -25,8 +25,9 @@ CODER_INSTRUCTION = (
     "2. For non-trivial coding tasks, start an isolated task with `code_task_start`, monitor "
     "with `code_task_status`, send follow-ups with `code_task_send`, and inspect changes with "
     "`code_task_diff`.\n"
-    "3. `code_task_apply` is a T2 action that requires human approval; if it is denied or "
-    "pending approval, do not retry without approval and inform the user.\n"
+    "3. `fs_patch` and `code_task_apply` are T2 actions that show the diff and require human "
+    "approval before writing; if denied or pending approval, do not retry without approval "
+    "and inform the user.\n"
     "4. Use `code_task_revert` or `code_task_cancel` when discarding or stopping a task."
 )
 

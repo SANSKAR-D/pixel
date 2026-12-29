@@ -72,6 +72,34 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(frame1, {"type": "text", "text": "Echo: Hello Pixel"})
             self.assertEqual(frame2, {"type": "done", "session_id": "s-1"})
 
+    def test_local_tictactoe_endpoints(self) -> None:
+        client = self._make_client()
+        s0 = client.get("/local/games/tictactoe")
+        self.assertEqual(s0.status_code, 200)
+        self.assertEqual(len(s0.json()["legal_moves"]), 9)
+
+        mv = client.post("/local/games/tictactoe/move", json={"move": "4"})
+        self.assertEqual(mv.status_code, 200)
+        data = mv.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["board"][4], "X")
+        self.assertIn("pixel_move", data)
+        self.assertEqual(len(data["legal_moves"]), 7)
+
+        rst = client.post("/local/games/tictactoe/reset")
+        self.assertEqual(rst.status_code, 200)
+        self.assertEqual(len(rst.json()["legal_moves"]), 9)
+
+        c4 = client.post("/local/games/connect4/move", json={"move": "3"})
+        self.assertEqual(c4.status_code, 200)
+        self.assertTrue(c4.json()["ok"])
+
+        rps = client.post("/local/games/rps/move", json={"move": "rock"})
+        self.assertEqual(rps.status_code, 200)
+        self.assertTrue(rps.json()["ok"])
+
+        self.assertEqual(client.get("/local/games/unknown").status_code, 404)
+
     def test_run_gateway_rejects_non_loopback_host(self) -> None:
         cfg = PixelConfig(app=AppConfig(host="0.0.0.0"))
         with self.assertRaises(ValueError):

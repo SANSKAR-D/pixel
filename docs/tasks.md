@@ -134,24 +134,19 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 
 ## Phase 7 — Extra tools
 - [x] P7-01 (M) Playwright MCP config + timeouts + call/cost cap (replaced Tinyfish MCP; ADR-006)
-- [ ] P7-03 (M) Social: choose 1 platform; read-only fetch of pending messages
-- [ ] P7-04 (M) Digest summarizer + on-demand command
-- [ ] P7-05 (M) (E) 20 digest samples
-- [ ] P7-06 (M) Voice codebase mode: "read/edit" with diff-before-apply
-- [ ] P7-07 (S) (E) Out-of-root write attempts = 0
-- [ ] **Gate 7:** digest ≥90%, 0 out-of-root writes
+- [x] P7-06 (M) Voice codebase mode: "read/edit" with diff-before-apply
+- [x] P7-07 (S) (E) Out-of-root write attempts = 0
+- [x] **Gate 7:** 0 out-of-root writes
 
-## Phase 8 — Plugin system + games
-- [ ] P8-01 (M) `plugin.yaml` schema + validator
-- [ ] P8-02 (L) Plugin manager: install/start/stop/health/restart
-- [ ] P8-03 (M) Reverse proxy `/plugins/<name>/` + embed in UI
-- [ ] P8-04 (M) Plugin API with scoped permissions
-- [ ] P8-05 (M) Sample plugin: small game
-- [ ] P8-06 (M) Sample plugin: mini site
-- [ ] P8-07 (M) `games_agent` + game interface (state, legal moves, step)
-- [ ] P8-08 (M) "Plugin author" skill (writes only in plugin folder; install = T2)
-- [ ] P8-09 (M) (E) Zero-diff install test; kill plugin 10×; legal-move rate; vs random
-- [ ] **Gate 8:** zero core edits, 10/10 isolation, legal ≥99%
+## Phase 8 — Games agent
+
+- [x] P8-01 (M) games_agent + game interface (state, legal moves, step) + small turn-based game
+
+- [x] P8-02 (M) (E) Legal-move rate ≥99% and beats random baseline
+
+- [x] **Gate 8:** legal ≥99%, beats random baseline
+
+
 
 ## Phase 9 — Local decision model
 - [ ] P9-01 (M) Export traces; label 200–300 decisions (route, risk, command-vs-chatter)

@@ -22,8 +22,8 @@ Incremental, one-phase-at-a-time. **A phase is "done" only when its benchmark pa
 | 4 | Voice loop | 2–3 | Wake, VAD, STT, TTS | FA <1/hr, miss <10%, latency <1.5 s, WER <10% |
 | 5 | Barge-in, speaker-ID, ANC | 2 | Owner-only interrupt, listen-until-stop | Interrupt ≤300 ms ≥95%; impostor reject ≥95% |
 | 6 | Relay server + Electron app + phone | 4–5 | Relay (queue, presence), laptop connector, Electron shell, phone web app, photo transfer | 0 lost/dup in 100 jobs; relay hop <1 s; queued job delivered ≤5 s after reconnect; photo <5 s p95 |
-| 7 | Extra tools | 2 | Tinyfish MCP, social digest, codebase mode | ≥85% per tool mini-eval |
-| 8 | Plugin system + games | 2 | Mini games/sites inside app | Zero core edits; 100% crash isolation |
+| 7 | Extra tools | 2 | Playwright MCP, codebase mode | ≥85% per tool mini-eval |
+| 8 | Games agent | 1 | Turn-based `games_agent` + small game | Legal-move ≥99%, beats random |
 | 9 | Local decision model | 1 | Router vs LLM report | Keep if ≤3% acc loss & ≥3× faster |
 | 10 | Hardening & release | 1–2 | Docs, packaging, soak test | 7-day soak, 0 critical bugs |
 | S1 | *(Optional)* Native coding harness experiment | 3 | ADK-based `CodingBackend` vs opencode | Within ~10 pts pass@1 or ≥30% cheaper |
@@ -154,21 +154,15 @@ Build in this order (each sub-step is demoable):
 ## Phase 7 — Extra tools (weeks 17–18)
 
 1. Playwright MCP in `research_agent` (+ timeouts, call/cost caps).
-2. Social digest (read-only; official APIs/exports; start with one platform).
-3. Codebase command mode: "read/edit by voice" with diff-before-apply.
+2. Codebase command mode: "read/edit by voice" with diff-before-apply.
 
-**Benchmark:** digest accuracy ≥90% on 20 samples; codebase commands: 0 out-of-root writes.
+**Benchmark:** codebase commands: 0 out-of-root writes.
 
-## Phase 8 — Plugin system + games (weeks 19–20)
+## Phase 8 — Games agent (week 19)
 
-1. Manifest spec + validator; plugin manager lifecycle.
-2. Reverse proxy + embed in UI.
-3. Plugin API with scoped permissions.
-4. Sample plugins: a small game, a mini site.
-5. `games_agent`: play a simple turn-based game via plugin interface.
-6. "Plugin author" skill that writes only inside plugin folder.
+1. `games_agent`: play a simple turn-based game via `state` / `legal_moves` / `step`.
 
-**Benchmark:** install/remove with zero diffs in `src/`; killing a plugin never affects orchestrator (10/10); legal-move rate ≥99% and beats random baseline.
+**Benchmark:** legal-move rate ≥99% and beats random baseline.
 
 ## Phase 9 — Local decision model (week 21)
 

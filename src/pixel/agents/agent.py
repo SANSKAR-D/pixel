@@ -6,6 +6,7 @@ from typing import Any
 from google.adk.tools import FunctionTool
 
 from pixel.agents.coder import create_coder_tool
+from pixel.agents.games import create_games_tool
 from pixel.agents.memory import create_memory_tool
 from pixel.agents.orchestrator import create_orchestrator
 from pixel.agents.research import create_research_tool
@@ -32,6 +33,7 @@ root_agent = create_orchestrator(
         create_research_tool(config=_config, approval_handler=_cli_t2_approval),
         create_coder_tool(config=_config, approval_handler=_cli_t2_approval),
         create_memory_tool(config=_config),
+        create_games_tool(config=_config),
         *[FunctionTool(t) for t in create_skill_tools(_config.paths.skills_dirs)],
     ],
 )

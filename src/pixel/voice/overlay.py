@@ -30,7 +30,8 @@ OVERLAY_HTML = r"""<!doctype html>
   * { box-sizing: border-box; user-select: none; }
   html, body {
     margin: 0; height: 100%; background: transparent; overflow: hidden;
-    font-family: system-ui, -apple-system, sans-serif; color: #FFFFFF;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif; color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
   }
   .notch {
     height: 100%; display: flex; flex-direction: column;
@@ -127,7 +128,7 @@ OVERLAY_HTML = r"""<!doctype html>
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
         <span class="bar"></span>
       </div>
-      <div id="preview" class="preview">Say "Hey Pixel"...</div>
+      <div id="preview" class="preview">Say "Hey Pixel"</div>
       <div class="actions">
         <button id="stopBtn" type="button" class="active" style="display:none">Stop</button>
         <button id="dropBtn" type="button" title="Expand / collapse">▾</button>
@@ -135,7 +136,7 @@ OVERLAY_HTML = r"""<!doctype html>
     </div>
     <div class="drawer">
       <div class="drawer-body">
-        <div id="caption" class="caption">Say "Hey Pixel" to start...</div>
+        <div id="caption" class="caption">Say "Hey Pixel" to start</div>
         <div id="approvalBox" class="approval-box">
           <div id="aprTitle" class="approval-title"></div>
           <div id="aprDetail" class="approval-detail"></div>
@@ -368,6 +369,8 @@ def _format_approval(tool_name: str, args: dict[str, Any] | None = None) -> tupl
         return "Run shell command", str(a.get("command") or "")
     if tool_name == "fs_delete":
         return "Delete file", str(a.get("path") or "")
+    if tool_name == "fs_patch":
+        return f"Edit {a.get('path') or 'file'}", str(a.get("diff") or "")[:300]
     return f"Approve {tool_name}", ""
 
 

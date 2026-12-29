@@ -27,9 +27,11 @@ ORCHESTRATOR_INSTRUCTION = (
     "and repository files.\n"
     "4. Delegate to `memory_agent` when the user asks to remember, forget, update, "
     "or recall personal facts or preferences.\n"
-    "5. If the user names a specific skill (for example, `summarize-notes`), call "
+    "5. Delegate to `games_agent` when the user wants to play a turn-based game "
+    "(such as Tic-Tac-Toe).\n"
+    "6. If the user names a specific skill (for example, `summarize-notes`), call "
     "`skill_load` directly; otherwise call `skill_list` first when a request may match a skill.\n"
-    "6. Only call tools that are available in this session, summarize tool results "
+    "7. Only call tools that are available in this session, summarize tool results "
     "concisely, and never invent tool outputs."
 )
 
