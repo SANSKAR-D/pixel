@@ -15,18 +15,43 @@ from pixel.tools.fs import resolve_allowed_path
 
 MAX_RECENT_EVENTS = 20
 MAX_PATCH_CHARS = 16_384
+_ACTIVE_TASKS: dict[str, tuple[CodingBackend, _TaskTracker]] = {}
 
 
 class _TaskTracker:
     """In-memory status and bounded event buffer for active coding tasks."""
 
-    def __init__(self, handle: TaskHandle) -> None:
+    def __init__(self, handle: TaskHandle, prompt: str = "") -> None:
         self.handle = handle
+        self.prompt = prompt
         self.events: deque[dict[str, Any]] = deque(maxlen=MAX_RECENT_EVENTS)
         self.files_changed: set[str] = set()
         self.last_text: str = ""
         self.error: str | None = None
         self.drain_task: asyncio.Task[None] | None = None
+
+
+async def get_task_approval_context(task_id: str) -> dict[str, Any]:
+    """Return human-readable summary and unified diff for a coding task approval."""
+    entry = _ACTIVE_TASKS.get(task_id)
+    if entry is None:
+        return {}
+    backend, tracker = entry
+    ctx: dict[str, Any] = {}
+    if tracker.prompt:
+        ctx["summary"] = tracker.prompt[:240]
+    try:
+        diff = await backend.diff(task_id)
+    except Exception:
+        if tracker.files_changed:
+            ctx["files_changed"] = sorted(tracker.files_changed)
+        return ctx
+    ctx["files_changed"] = diff.files_changed or sorted(tracker.files_changed)
+    ctx["insertions"] = diff.insertions
+    ctx["deletions"] = diff.deletions
+    if diff.patch:
+        ctx["diff"] = diff.patch[:MAX_PATCH_CHARS]
+    return ctx
 
 
 def create_coding_tools(
@@ -99,7 +124,9 @@ def create_coding_tools(
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
-        trackers[handle.task_id] = _TaskTracker(handle)
+        tracker = _TaskTracker(handle, prompt=prompt.strip())
+        trackers[handle.task_id] = tracker
+        _ACTIVE_TASKS[handle.task_id] = (backend, tracker)
         _start_drain(handle.task_id)
         return {
             "ok": True,

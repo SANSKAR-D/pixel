@@ -24,6 +24,8 @@
       "main.js",
       "preload.js",
       "sidecar.js",
+      "icon.png",
+      "icon.ico",
       "package.json"
     ],
     "extraResources": [
@@ -33,6 +35,7 @@
       }
     ],
     "win": {
+      "icon": "icon.ico",
       "target": [
         "nsis"
       ]

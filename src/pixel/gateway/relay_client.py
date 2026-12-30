@@ -60,6 +60,7 @@ class RelayClient:
         self._connected_event = asyncio.Event()
         self._ws: Any = None
         self._token: str | None = None
+        self._last_event_id: int = 0
         self._job_tasks: set[asyncio.Task[None]] = set()
         self.last_ack_at: float | None = None
         self.connect_count = 0
@@ -99,6 +100,29 @@ class RelayClient:
                 resp.raise_for_status()
                 jobs.extend(resp.json().get("jobs", []))
         return jobs
+
+    async def pull_host_events(self, token: str | None = None) -> None:
+        """Pull missed host events (such as `approval_response`) from `/events`."""
+        tok = token or self._token or await self.fetch_token()
+        async with self._http_client() as client:
+            resp = await client.get(
+                "/events",
+                params={"since_id": self._last_event_id},
+                headers={"Authorization": f"Bearer {tok}"},
+            )
+            resp.raise_for_status()
+            events = resp.json().get("events", [])
+        for ev in events:
+            if not isinstance(ev, dict):
+                continue
+            eid = ev.get("event_id")
+            if isinstance(eid, int) and eid > self._last_event_id:
+                self._last_event_id = eid
+            if (
+                ev.get("event_type") == "approval_response"
+                and self.on_approval_response is not None
+            ):
+                await self.on_approval_response(ev)
 
     async def download_and_ack_blob(
         self,
@@ -165,6 +189,8 @@ class RelayClient:
 
     async def _handle_ws_message(self, raw: str | bytes) -> None:
         msg = json.loads(raw)
+        if isinstance(msg.get("event_id"), int) and msg["event_id"] > self._last_event_id:
+            self._last_event_id = msg["event_id"]
         etype = msg.get("event_type") or msg.get("type")
         if etype == "heartbeat_ack":
             self.last_ack_at = time.monotonic()
@@ -215,6 +241,9 @@ class RelayClient:
                 print(f"[relay] pulled {len(pulled)} pending job(s)")
             for job in pulled:
                 self._spawn_job_task(job)
+            if self._ws_connect is websockets.connect:
+                with contextlib.suppress(Exception):
+                    await self.pull_host_events(token)
 
             ack_timeout = max(20.0, self.heartbeat_interval_seconds * 4.0)
 
@@ -235,10 +264,13 @@ class RelayClient:
                         break
                     await self.send_json({"type": "heartbeat"})
                     tick += 1
-                    if self._ws_connect is websockets.connect and tick % 2 == 0:
+                    if self._ws_connect is websockets.connect and self._token:
                         with contextlib.suppress(Exception):
-                            for job in await self.pull_queued_jobs(self._token):
-                                self._spawn_job_task(job)
+                            await self.pull_host_events(self._token)
+                        if tick % 2 == 0:
+                            with contextlib.suppress(Exception):
+                                for job in await self.pull_queued_jobs(self._token):
+                                    self._spawn_job_task(job)
 
             hb_task = asyncio.create_task(_heartbeat_loop())
             try:

@@ -1,7 +1,30 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  ArrowUp,
+  Brain,
+  Briefcase,
+  Code2,
+  Copy,
+  Gamepad2,
+  Globe,
+  Menu,
+  MessageSquare,
+  Mic,
+  MonitorSmartphone,
+  Paperclip,
+  Plus,
+  Smartphone,
+  Square,
+  Trash2,
+  Volume2,
+} from "lucide-react";
 import { decryptText, encryptText } from "./e2ee";
 import { MarkdownText } from "./markdown";
 import { ArcheryGame } from "./ArcheryGame";
+import AILoadingState, { type AgentStep } from "@/components/kokonutui/ai-loading";
+import AITextLoading from "@/components/kokonutui/ai-text-loading";
+import AIToolApproval, { type ToolCall } from "@/components/kokonutui/ai-tool-approval";
+import AIDiffReview, { type DiffLine, type FileChange } from "@/components/kokonutui/ai-diff-review";
 import {
   clearPendingJobs,
   deleteJob,
@@ -59,6 +82,112 @@ interface ApprovalItem {
   args: Record<string, unknown>;
   tier?: string;
   resolved?: boolean;
+}
+
+function parseUnifiedDiffToFileChanges(diffText: string, fallbackPath = "changes.diff"): FileChange[] {
+  const files: FileChange[] = [];
+  let cur: FileChange | null = null;
+  let curHunk: { start: number; lines: DiffLine[] } | null = null;
+
+  for (const line of diffText.split(/\r?\n/)) {
+    if (
+      line.startsWith("diff --git ") ||
+      line.startsWith("index ") ||
+      line.startsWith("new file mode ") ||
+      line.startsWith("deleted file mode ") ||
+      line.startsWith("similarity index ") ||
+      line.startsWith("rename from ") ||
+      line.startsWith("rename to ") ||
+      line.startsWith("--- ") ||
+      line.startsWith("===")
+    ) {
+      continue;
+    }
+    if (line.startsWith("+++ ")) {
+      const rawPath = line.slice(4).replace(/^b\//, "").trim();
+      cur = { path: rawPath || fallbackPath, hunks: [] };
+      files.push(cur);
+      curHunk = null;
+      continue;
+    }
+    const hunkMatch = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (hunkMatch) {
+      if (!cur) {
+        cur = { path: fallbackPath, hunks: [] };
+        files.push(cur);
+      }
+      curHunk = { start: Number(hunkMatch[1]) || 1, lines: [] };
+      cur.hunks.push(curHunk);
+      continue;
+    }
+    if (!curHunk) {
+      if (!line.startsWith("+") && !line.startsWith("-")) continue;
+      if (!cur) {
+        cur = { path: fallbackPath, hunks: [] };
+        files.push(cur);
+      }
+      curHunk = { start: 1, lines: [] };
+      cur.hunks.push(curHunk);
+    }
+    if (line.startsWith("+")) {
+      curHunk.lines.push({ type: "add", text: line.slice(1) });
+    } else if (line.startsWith("-")) {
+      curHunk.lines.push({ type: "remove", text: line.slice(1) });
+    } else {
+      curHunk.lines.push({ type: "context", text: line.startsWith(" ") ? line.slice(1) : line });
+    }
+  }
+  return files.filter((f) =>
+    f.hunks.some((h) => h.lines.some((l) => l.type === "add" || l.type === "remove")),
+  );
+}
+
+function toToolInput(args: Record<string, unknown> = {}): string | Record<string, string | number | boolean> {
+  if (typeof args.command === "string") return args.command;
+  const out: Record<string, string | number | boolean> = {};
+  if (typeof args.summary === "string" && args.summary.trim()) {
+    out.task = args.summary.trim();
+  }
+  if (Array.isArray(args.files_changed) && args.files_changed.length > 0) {
+    out.files = args.files_changed.map(String).join(", ");
+  }
+  if (typeof args.insertions === "number" || typeof args.deletions === "number") {
+    out.changes = `+${Number(args.insertions || 0)} -${Number(args.deletions || 0)}`;
+  }
+  for (const [k, v] of Object.entries(args)) {
+    if (["task_id", "request_id", "job_id", "diff", "old_text", "new_text", "summary", "files_changed", "insertions", "deletions"].includes(k)) {
+      continue;
+    }
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+      out[k] = v;
+    } else if (v !== undefined) {
+      out[k] = JSON.stringify(v);
+    }
+  }
+  return Object.keys(out).length > 0 ? out : "Review proposed changes below.";
+}
+
+function approvalToFileChanges(a: ApprovalItem): FileChange[] {
+  const diffText = typeof a.args?.diff === "string" ? a.args.diff : "";
+  if (diffText) {
+    return parseUnifiedDiffToFileChanges(
+      diffText,
+      typeof a.args?.path === "string" ? a.args.path : "changes.diff",
+    );
+  }
+  if (
+    a.tool_name === "fs_patch" &&
+    typeof a.args?.old_text === "string" &&
+    typeof a.args?.new_text === "string"
+  ) {
+    const filePath = typeof a.args?.path === "string" ? a.args.path : "file";
+    const lines: DiffLine[] = [
+      ...a.args.old_text.split(/\r?\n/).map((text) => ({ type: "remove" as const, text })),
+      ...a.args.new_text.split(/\r?\n/).map((text) => ({ type: "add" as const, text })),
+    ];
+    return lines.length > 0 ? [{ path: filePath, hunks: [{ start: 1, lines }] }] : [];
+  }
+  return [];
 }
 
 function formatApprovalSummary(toolName: string, args: Record<string, unknown> = {}): { title: string; detail?: string } {
@@ -172,10 +301,10 @@ function RpsIcon({ move, size = 34 }: { move: "rock" | "paper" | "scissors"; siz
   if (move === "rock") {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M8 11V6a1.5 1.5 0 0 1 3 0v4" />
-        <path d="M11 9.5V5.5a1.5 1.5 0 0 1 3 0v4" />
-        <path d="M14 10V6.5a1.5 1.5 0 0 1 3 0v5.5" />
-        <path d="M17 11.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-2.5a5.5 5.5 0 0 1-5-3.2L5 13.5a1.5 1.5 0 0 1 2.6-1.5L8 12.5" />
+        <polygon points="8 4 16 4 21 10 19 19 6 20 3 12" />
+        <polyline points="8 4 10 11 16 4" />
+        <polyline points="3 12 10 11 19 19" />
+        <line x1="10" y1="11" x2="21" y2="10" />
       </svg>
     );
   }
@@ -206,7 +335,7 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
         <svg width="64" height="64" viewBox="0 0 64 64">
           <circle cx="32" cy="32" r="24" fill="#141414" />
           <circle cx="32" cy="32" r="17" fill="#F5B742" />
-          <circle cx="32" cy="32" r="10" fill="#F26A1B" />
+          <circle cx="32" cy="32" r="10" fill="#9ef09a" />
           <circle cx="32" cy="32" r="4" fill="#D93B1F" />
           <line x1="8" y1="52" x2="31" y2="33" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
           <polygon points="33,31 26,33 29,37" fill="#FFFFFF" />
@@ -304,6 +433,7 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
   }
   const [jobs, setJobs] = useState<Record<string, RelayJob>>({});
   const [desktopBusy, setDesktopBusy] = useState(false);
+  const [agentSteps, setAgentSteps] = useState<AgentStep[]>([]);
   const [approvals, setApprovals] = useState<Record<string, ApprovalItem>>({});
   const [caption, setCaption] = useState("");
   const [input, setInput] = useState("");
@@ -342,7 +472,8 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
   const sessionIdRef = useRef(makeId("web"));
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const mainAreaRef = useRef<HTMLElement | null>(null);
+  const pendingApprovalMsgsRef = useRef<string[]>([]);
 
   const pushMsg = (
     kind: ChatItem["kind"],
@@ -362,8 +493,13 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
   };
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, tab]);
+    const el = mainAreaRef.current;
+    if (!el) return;
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    });
+  }, [messages.length, Object.keys(approvals).length, agentSteps.length, tab]);
 
   useEffect(() => {
     if (!recording) {
@@ -404,19 +540,24 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
         const frame = JSON.parse(ev.data);
         if (frame.type === "text") {
           pushMsg("assistant", frame.text);
-          setCaption(frame.text);
         } else if (frame.type === "tool_call") {
-          pushMsg("meta", `Running ${frame.name}...`);
+          setAgentSteps((prev) => [
+            ...prev.map((s) => (s.status === "running" ? { ...s, status: "done" as const } : s)),
+            { id: makeId("step"), label: `Running ${frame.name}`, status: "running" },
+          ]);
         } else if (frame.type === "approval_request") {
           setApprovals((prev) => ({ ...prev, [frame.request_id]: frame }));
           window.pixelDesktop?.notifyApproval?.(frame);
         } else if (frame.type === "done") {
           setDesktopBusy(false);
+          setAgentSteps((prev) => prev.map((s) => (s.status === "running" ? { ...s, status: "done" as const } : s)));
         } else if (frame.type === "cancelled") {
           setDesktopBusy(false);
+          setAgentSteps((prev) => prev.map((s) => (s.status === "running" ? { ...s, status: "error" as const } : s)));
           pushMsg("meta", "Cancelled.");
         } else if (frame.type === "error") {
           setDesktopBusy(false);
+          setAgentSteps((prev) => prev.map((s) => (s.status === "running" ? { ...s, status: "error" as const } : s)));
           pushMsg("meta", `Error: ${frame.error}`);
         }
       };
@@ -490,6 +631,10 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
 
       ws.onopen = () => {
         setStatus("Connected to Relay");
+        while (pendingApprovalMsgsRef.current.length > 0) {
+          const queued = pendingApprovalMsgsRef.current.shift();
+          if (queued) ws.send(queued);
+        }
         hbTimer = window.setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "heartbeat" }));
         }, 5000);
@@ -537,7 +682,6 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
             const showRes = async () => {
               const plain = creds?.e2eKey ? await decryptText(rawRes, creds.e2eKey) : rawRes;
               pushMsg("assistant", plain);
-              setCaption(plain);
               if (document.hidden && "Notification" in window && Notification.permission === "granted") {
                 new Notification("Pixel finished your request", { body: plain.slice(0, 120) });
               }
@@ -549,7 +693,10 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
           }
         } else if (etype === "job_event" && payload.type === "tool_call") {
           setHostOnline(true);
-          pushMsg("meta", `Running ${payload.name}...`);
+          setAgentSteps((prev) => [
+            ...prev.map((s) => (s.status === "running" ? { ...s, status: "done" as const } : s)),
+            { id: makeId("step"), label: `Running ${payload.name}`, status: "running" },
+          ]);
         } else if (etype === "approval_request") {
           const rid = String(payload.request_id || "");
           if (rid && !resolvedAprsRef.current.has(rid)) {
@@ -590,7 +737,6 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
               (creds.e2eKey ? decryptText(rawRes, creds.e2eKey) : Promise.resolve(rawRes))
                 .then((plain) => {
                   pushMsg("assistant", plain);
-                  setCaption(plain);
                 })
                 .catch(() => pushMsg("assistant", rawRes));
             } else if (j.status === "failed" && j.error && !seenResultsRef.current.has(j.job_id)) {
@@ -651,12 +797,13 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
     if (mode === "desktop") {
       if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
       setDesktopBusy(true);
+      setAgentSteps([]);
       pushMsg("user", shownText, { imageUrl: display?.imageUrl, imageName: display?.imageName });
       wsRef.current.send(JSON.stringify({ type: "message", text, session_id: sessionIdRef.current }));
       return;
     }
     if (!creds) return;
-    const jobId = makeId("job");
+    const jobId = `${activeThreadId}__${makeId("job")}`;
     pushMsg("user", shownText, { imageUrl: display?.imageUrl, imageName: display?.imageName });
     const wireText = creds.e2eKey && text ? await encryptText(text, creds.e2eKey) : text;
     const created = await submitJob(creds, { job_id: jobId, text: wireText, ...extras });
@@ -886,27 +1033,26 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
   }
 
   function handleApproval(requestId: string, reply: string) {
-    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
-      pushMsg("meta", "Relay is reconnecting — tap Approve again in 1s.");
-      return;
-    }
     resolvedAprsRef.current.add(requestId);
     localStorage.setItem(RESOLVED_APR_KEY, JSON.stringify([...resolvedAprsRef.current].slice(-100)));
     setApprovals((prev) => ({
       ...prev,
       [requestId]: { ...prev[requestId], resolved: true },
     }));
-    if (mode === "desktop") {
-      wsRef.current.send(JSON.stringify({ type: "approval_response", request_id: requestId, reply }));
+    const payload =
+      mode === "desktop"
+        ? JSON.stringify({ type: "approval_response", request_id: requestId, reply })
+        : JSON.stringify({
+            type: "approval_response",
+            payload: { request_id: requestId, decision: reply },
+          });
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(payload);
+    } else if (mode === "phone") {
+      pendingApprovalMsgsRef.current.push(payload);
     } else {
-      wsRef.current.send(
-        JSON.stringify({
-          type: "approval_response",
-          payload: { request_id: requestId, decision: reply },
-        }),
-      );
+      pushMsg("meta", "Desktop socket is reconnecting — please retry.");
     }
-    pushMsg("meta", `Approval: ${reply}`);
   }
 
   // P6-20 Tap-to-talk
@@ -1031,7 +1177,7 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
   }
 
   return (
-    <div className="workspace">
+    <div className={`workspace ${window.pixelDesktop ? "is-desktop" : ""}`}>
       {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? "open" : "closed"}`} aria-label="Menu">
         <div className="sidebar-top">
@@ -1052,18 +1198,79 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
             type="button"
             className="sidebar-icon-btn"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Close menu"
+            aria-label="Collapse sidebar"
           >
-            ×
+            <Menu size={17} strokeWidth={2} />
           </button>
         </div>
 
         <button type="button" className="new-chat-btn" onClick={handleNewChat}>
-          <span>+</span>
-          <span>New chat</span>
+          <Plus size={15} strokeWidth={2.4} />
+          <span>New Chat</span>
         </button>
 
-        <div className="sidebar-section-label">History</div>
+        <div className="sidebar-nav">
+          {mode === "phone" && (
+            <button
+              type="button"
+              className={`tray-btn ${tab === "jobs" ? "active" : ""}`}
+              onClick={() => {
+                setTab(tab === "jobs" ? "chat" : "jobs");
+                if (window.innerWidth < 768) setSidebarOpen(false);
+              }}
+            >
+              <Briefcase size={15} strokeWidth={1.9} />
+              <span>Jobs</span>
+              <span className="tray-count">{new Intl.NumberFormat().format(Object.keys(jobs).length)}</span>
+            </button>
+          )}
+          {mode === "desktop" && (
+            <>
+              <button
+                type="button"
+                className={`tray-btn ${tab === "voice-history" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "voice-history" ? "chat" : "voice-history";
+                  setTab(next);
+                  if (next === "voice-history") refreshVoiceHistory();
+                  if (window.innerWidth < 768) setSidebarOpen(false);
+                }}
+              >
+                <Volume2 size={15} strokeWidth={1.9} />
+                <span>Voice History</span>
+              </button>
+              <button
+                type="button"
+                className={`tray-btn ${tab === "phone-history" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "phone-history" ? "chat" : "phone-history";
+                  setTab(next);
+                  setSelectedPhoneSession(null);
+                  if (next === "phone-history") refreshPhoneHistory();
+                  if (window.innerWidth < 768) setSidebarOpen(false);
+                }}
+              >
+                <Smartphone size={15} strokeWidth={1.9} />
+                <span>Phone Sessions</span>
+              </button>
+              <button
+                type="button"
+                className={`tray-btn ${tab === "games" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "games" ? "chat" : "games";
+                  setTab(next);
+                  setActiveGame(null);
+                  if (window.innerWidth < 768) setSidebarOpen(false);
+                }}
+              >
+                <Gamepad2 size={15} strokeWidth={1.9} />
+                <span>Games</span>
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="sidebar-section-label">Chats</div>
         <div className="history-list">
           {threads.map((t) => (
             <div
@@ -1099,64 +1306,13 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
                   });
                 }}
               >
-                ×
+                <Trash2 size={13} strokeWidth={1.9} />
               </button>
             </div>
           ))}
         </div>
 
         <div className="sidebar-footer">
-          <button
-            type="button"
-            className={`tray-btn ${tab === "jobs" ? "active" : ""}`}
-            onClick={() => {
-              setTab(tab === "jobs" ? "chat" : "jobs");
-              if (window.innerWidth < 768) setSidebarOpen(false);
-            }}
-          >
-            <span>Jobs ({new Intl.NumberFormat().format(Object.keys(jobs).length)})</span>
-          </button>
-          {mode === "desktop" && (
-            <>
-              <button
-                type="button"
-                className={`tray-btn ${tab === "voice-history" ? "active" : ""}`}
-                onClick={() => {
-                  const next = tab === "voice-history" ? "chat" : "voice-history";
-                  setTab(next);
-                  if (next === "voice-history") refreshVoiceHistory();
-                  if (window.innerWidth < 768) setSidebarOpen(false);
-                }}
-              >
-                <span>Voice Overlay History</span>
-              </button>
-              <button
-                type="button"
-                className={`tray-btn ${tab === "phone-history" ? "active" : ""}`}
-                onClick={() => {
-                  const next = tab === "phone-history" ? "chat" : "phone-history";
-                  setTab(next);
-                  setSelectedPhoneSession(null);
-                  if (next === "phone-history") refreshPhoneHistory();
-                  if (window.innerWidth < 768) setSidebarOpen(false);
-                }}
-              >
-                <span>Phone Sessions</span>
-              </button>
-              <button
-                type="button"
-                className={`tray-btn ${tab === "games" ? "active" : ""}`}
-                onClick={() => {
-                  const next = tab === "games" ? "chat" : "games";
-                  setTab(next);
-                  setActiveGame(null);
-                  if (window.innerWidth < 768) setSidebarOpen(false);
-                }}
-              >
-                <span>Games</span>
-              </button>
-            </>
-          )}
           {mode === "phone" && creds && (
             <button
               type="button"
@@ -1187,16 +1343,12 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
             <div className="topbar-left">
               <button
                 type="button"
-                className="menu-toggle"
+                className="menu-toggle menu-toggle-sidebar"
                 onClick={() => setSidebarOpen((v) => !v)}
                 aria-label="Toggle menu"
                 aria-expanded={sidebarOpen}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
+                <Menu size={17} strokeWidth={2} />
               </button>
               <h1
                 className="topbar-title"
@@ -1248,10 +1400,7 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
                 aria-label="New chat"
                 title="New chat"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
+                <Plus size={17} strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -1268,7 +1417,7 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
       )}
 
       {tab === "chat" ? (
-        <main className="main-area">
+        <main className="main-area" ref={mainAreaRef}>
           {messages.length === 0 && (
             <div className="empty-state">
               <p className="empty-title">How can Pixel help?</p>
@@ -1310,10 +1459,7 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
                           setTimeout(() => setCopiedId((cur) => (cur === m.id ? null : cur)), 1400);
                         }}
                       >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="9" y="9" width="13" height="13" rx="2" />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </svg>
+                        <Copy size={12} strokeWidth={2} />
                         <span>{copiedId === m.id ? "Copied" : "Copy"}</span>
                       </button>
                     </div>
@@ -1343,55 +1489,78 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
             Object.values(jobs).some(
               (j) => j.status === "queued" || j.status === "delivered" || j.status === "running",
             )) && (
-            <div className="typing-bubble" aria-label="Pixel is thinking">
-              <span className="typing-dot" />
-              <span className="typing-dot" />
-              <span className="typing-dot" />
+            <div
+              className="flex w-full max-w-xl items-start justify-between gap-3 self-start rounded-xl border border-white/10 bg-[#1f1f23] px-3.5 py-2.5"
+              aria-label="Pixel is thinking"
+            >
+              <div className="min-w-0 flex-1">
+                {agentSteps.length > 0 ? (
+                  <AILoadingState
+                    steps={agentSteps}
+                    collapseWhenDone={false}
+                    className="!mx-0 !w-full !max-w-none [&_button]:!px-0 [&_button]:!py-0.5"
+                  />
+                ) : (
+                  <span className="text-xs font-medium text-[#ececef]">Working on your request</span>
+                )}
+              </div>
+              <AITextLoading
+                texts={["Thinking...", "Working on it...", "Almost there..."]}
+                showElapsed
+                className="ml-auto shrink-0 pt-1 !justify-end !gap-1.5 !text-xs !font-medium !text-[#8e8e93] [&>span:last-child]:!text-xs [&>span:last-child]:!text-[#8e8e93]"
+              />
             </div>
           )}
-          <div ref={chatEndRef} />
-          {Object.values(approvals)
-            .filter((a) => {
+          {(() => {
+            const pendingApprovals = Object.values(approvals).filter((a) => {
               if (a.resolved) return false;
               const jobStatus = a.job_id ? jobs[a.job_id]?.status : undefined;
               return !jobStatus || (jobStatus !== "done" && jobStatus !== "failed" && jobStatus !== "expired");
-            })
-            .map((a) => {
+            });
+            if (pendingApprovals.length === 0) return null;
+            const diffApprovals: Array<{ approval: ApprovalItem; files: FileChange[] }> = [];
+            const toolApprovals: ApprovalItem[] = [];
+            for (const a of pendingApprovals) {
+              const files = approvalToFileChanges(a);
+              if (files.length > 0) {
+                diffApprovals.push({ approval: a, files });
+              } else {
+                toolApprovals.push(a);
+              }
+            }
+            const calls: ToolCall[] = toolApprovals.map((a) => {
               const summary = formatApprovalSummary(a.tool_name, a.args || {});
-              return (
-              <div key={a.request_id} className="approval">
-                <div>
-                  <strong>{summary.title}</strong>
-                  {summary.detail && <div className="approval-detail">{summary.detail}</div>}
-                  <details className="approval-tech">
-                    <summary>Technical details ({a.tool_name})</summary>
-                    <pre className="approval-args">{JSON.stringify(a.args, null, 2)}</pre>
-                  </details>
-                </div>
-                <div className="approval-actions">
-                  <button type="button" onClick={() => handleApproval(a.request_id, "approve")}>Approve</button>
-                  <button type="button" className="btn-danger" onClick={() => handleApproval(a.request_id, "deny")}>Deny</button>
-                  <input
-                    aria-label="Edit approval arguments"
-                    value={editDrafts[a.request_id] || ""}
-                    onChange={(e) => setEditDrafts((d) => ({ ...d, [a.request_id]: e.target.value }))}
-                    placeholder="edit: key=value"
-                  />
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => {
-                      const raw = (editDrafts[a.request_id] || "").trim();
-                      if (!raw) return;
-                      handleApproval(a.request_id, raw.startsWith("edit:") ? raw : `edit: ${raw}`);
+              return {
+                id: a.request_id,
+                tool: a.tool_name,
+                title: summary.title,
+                input: toToolInput(a.args || {}),
+                reason: summary.detail,
+                destructive: a.tool_name === "fs_delete",
+                state: "approval-requested",
+              };
+            });
+            return (
+              <div className="flex flex-col gap-3">
+                {diffApprovals.map(({ approval: a, files }) => (
+                  <AIDiffReview
+                    key={`diff-${a.request_id}`}
+                    files={files}
+                    onDecision={(_path, decision) => {
+                      if (decision === "accepted") handleApproval(a.request_id, "approve");
+                      else if (decision === "rejected") handleApproval(a.request_id, "deny");
                     }}
-                  >
-                    Send edit:
-                  </button>
-                </div>
+                  />
+                ))}
+                {calls.length > 0 && (
+                  <AIToolApproval
+                    calls={calls}
+                    onRespond={(id, approved) => handleApproval(id, approved ? "approve" : "deny")}
+                  />
+                )}
               </div>
-              );
-            })}
+            );
+          })()}
         </main>
       ) : tab === "games" ? (
         <main className="main-area">
@@ -1918,89 +2087,226 @@ function GameCardPreview({ id }: { id: "tictactoe" | "connect4" | "rps" | "arche
           )}
           <div className="composer-row">
             <textarea
-            ref={inputRef}
-            className="composer-input"
-            rows={1}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              e.target.style.height = "auto";
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit();
-              }
-            }}
-            placeholder="Send message..."
-            autoComplete="off"
-          />
-          {(mode === "desktop" || (mode === "phone" && creds)) && (
-            <>
+              ref={inputRef}
+              className="composer-input"
+              rows={1}
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSubmit();
+                }
+              }}
+              placeholder="Ask anything..."
+              autoComplete="off"
+            />
+          </div>
+          <div className="composer-footer">
+            <div className="composer-chips">
               <button
                 type="button"
-                className={`btn-icon ${recording ? "btn-recording" : "btn-secondary"}`}
-                onClick={() => toggleTapToTalk(false)}
-                title="Tap to talk"
-                aria-label="Voice message"
+                className="composer-chip"
+                title="Web search"
+                aria-label="Web search"
+                onClick={() => {
+                  setInput("Search the web for ");
+                  inputRef.current?.focus();
+                }}
               >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="9" y="2" width="6" height="11" rx="3" />
-                  <path d="M5 10a7 7 0 0 0 14 0" />
-                  <line x1="12" y1="17" x2="12" y2="22" />
-                </svg>
+                <Globe size={14} strokeWidth={1.9} />
+                <span>Web search</span>
               </button>
               <button
                 type="button"
-                className="btn-icon btn-secondary"
-                onClick={() => photoInputRef.current?.click()}
-                title="Camera / gallery"
-                aria-label="Attach photo"
+                className="composer-chip"
+                title="Code"
+                aria-label="Code"
+                onClick={() => {
+                  setInput("Help me code ");
+                  inputRef.current?.focus();
+                }}
               >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
+                <Code2 size={14} strokeWidth={1.9} />
+                <span>Code</span>
               </button>
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                style={{ display: "none" }}
-                onChange={handlePhotoSelected}
-              />
-            </>
-          )}
-          {(desktopBusy ||
-            Object.values(jobs).some(
-              (j) => j.status === "queued" || j.status === "delivered" || j.status === "running",
-            )) ? (
-            <button
-              type="button"
-              className="btn-icon btn-danger"
-              onClick={handleCancelTask}
-              aria-label="Stop"
-              title="Stop ongoing task"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="5" y="5" width="14" height="14" rx="2" />
-              </svg>
-            </button>
-          ) : (
-            <button type="submit" className="btn-icon" aria-label="Send" title="Send">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="19" x2="12" y2="5" />
-                <polyline points="5 12 12 5 19 12" />
-              </svg>
-            </button>
-          )}
+              <button
+                type="button"
+                className="composer-chip"
+                title="Memory"
+                aria-label="Memory"
+                onClick={() => {
+                  setInput("Remember that ");
+                  inputRef.current?.focus();
+                }}
+              >
+                <Brain size={14} strokeWidth={1.9} />
+                <span>Memory</span>
+              </button>
+              {mode === "desktop" && (
+                <button
+                  type="button"
+                  className="composer-chip"
+                  onClick={() => {
+                    setTab("games");
+                    setActiveGame(null);
+                  }}
+                >
+                  <Gamepad2 size={13} strokeWidth={1.9} />
+                  <span>Games</span>
+                </button>
+              )}
+            </div>
+            <div className="composer-actions">
+              {(mode === "desktop" || (mode === "phone" && creds)) && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-icon btn-secondary"
+                    onClick={() => photoInputRef.current?.click()}
+                    title="Attach photo"
+                    aria-label="Attach photo"
+                  >
+                    <Paperclip size={16} strokeWidth={1.9} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn-icon ${recording ? "btn-recording" : "btn-secondary"}`}
+                    onClick={() => toggleTapToTalk(false)}
+                    title="Tap to talk"
+                    aria-label="Voice message"
+                  >
+                    <Mic size={16} strokeWidth={1.9} />
+                  </button>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    style={{ display: "none" }}
+                    onChange={handlePhotoSelected}
+                  />
+                </>
+              )}
+              {(desktopBusy ||
+                Object.values(jobs).some(
+                  (j) => j.status === "queued" || j.status === "delivered" || j.status === "running",
+                )) ? (
+                <button
+                  type="button"
+                  className="btn-icon btn-danger"
+                  onClick={handleCancelTask}
+                  aria-label="Stop"
+                  title="Stop ongoing task"
+                >
+                  <Square size={13} fill="currentColor" strokeWidth={0} />
+                </button>
+              ) : (
+                <button type="submit" className="btn-icon" aria-label="Send" title="Send">
+                  <ArrowUp size={17} strokeWidth={2.3} />
+                </button>
+              )}
+            </div>
           </div>
         </form>
       </div>
       )}
       </div>
+
+      <nav className="right-rail" aria-label="Quick navigation">
+        <div className="rail-group">
+          <button
+            type="button"
+            className={`rail-btn ${tab === "chat" ? "active" : ""}`}
+            onClick={() => setTab("chat")}
+            title="Chat"
+            aria-label="Chat"
+          >
+            <MessageSquare size={17} strokeWidth={1.9} />
+          </button>
+          {mode === "phone" && (
+            <button
+              type="button"
+              className={`rail-btn ${tab === "jobs" ? "active" : ""}`}
+              onClick={() => setTab(tab === "jobs" ? "chat" : "jobs")}
+              title="Jobs"
+              aria-label="Jobs"
+            >
+              <Briefcase size={17} strokeWidth={1.9} />
+            </button>
+          )}
+          {mode === "desktop" && (
+            <>
+              <button
+                type="button"
+                className={`rail-btn ${tab === "voice-history" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "voice-history" ? "chat" : "voice-history";
+                  setTab(next);
+                  if (next === "voice-history") refreshVoiceHistory();
+                }}
+                title="Voice Overlay History"
+                aria-label="Voice Overlay History"
+              >
+                <Volume2 size={17} strokeWidth={1.9} />
+              </button>
+              <button
+                type="button"
+                className={`rail-btn ${tab === "phone-history" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "phone-history" ? "chat" : "phone-history";
+                  setTab(next);
+                  setSelectedPhoneSession(null);
+                  if (next === "phone-history") refreshPhoneHistory();
+                }}
+                title="Phone Sessions"
+                aria-label="Phone Sessions"
+              >
+                <Smartphone size={17} strokeWidth={1.9} />
+              </button>
+              <button
+                type="button"
+                className={`rail-btn ${tab === "games" ? "active" : ""}`}
+                onClick={() => {
+                  const next = tab === "games" ? "chat" : "games";
+                  setTab(next);
+                  setActiveGame(null);
+                }}
+                title="Games"
+                aria-label="Games"
+              >
+                <Gamepad2 size={17} strokeWidth={1.9} />
+              </button>
+            </>
+          )}
+        </div>
+        <div className="rail-group">
+          <button
+            type="button"
+            className="rail-btn"
+            onClick={handleNewChat}
+            title="New Chat"
+            aria-label="New Chat"
+          >
+            <Plus size={17} strokeWidth={2} />
+          </button>
+          {!window.pixelDesktop && (
+            <button
+              type="button"
+              className="rail-btn"
+              onClick={() => setMode(mode === "desktop" ? "phone" : "desktop")}
+              title={mode === "desktop" ? "Switch to Phone" : "Switch to Desktop"}
+              aria-label={mode === "desktop" ? "Switch to Phone" : "Switch to Desktop"}
+            >
+              <MonitorSmartphone size={17} strokeWidth={1.9} />
+            </button>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }

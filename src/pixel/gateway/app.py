@@ -61,25 +61,40 @@ def create_app(
     relay_handler_holder: dict[str, RelayJobHandler] = {}
 
     async def _broadcast_approval(req: ApprovalRequest) -> None:
+        args = dict(req.args)
+        if req.tool_name == "code_task_apply" and args.get("task_id"):
+            from pixel.tools.coding import get_task_approval_context
+
+            ctx = await get_task_approval_context(str(args["task_id"]))
+            if ctx:
+                args.update(ctx)
+        enriched = ApprovalRequest(
+            request_id=req.request_id,
+            tool_name=req.tool_name,
+            args=args,
+            tier=req.tier,
+            created_at=req.created_at,
+        )
         frame = {
             "type": "approval_request",
-            "request_id": req.request_id,
-            "tool_name": req.tool_name,
-            "args": req.args,
-            "tier": req.tier,
+            "request_id": enriched.request_id,
+            "tool_name": enriched.tool_name,
+            "args": enriched.args,
+            "tier": enriched.tier,
         }
-        for ws in list(active_ws):
-            with contextlib.suppress(Exception):
-                await ws.send_json(frame)
         rh = relay_handler_holder.get("handler")
         if rh is not None and rh._active_job_id is not None:
             with contextlib.suppress(Exception):
-                await rh.forward_approval_request(req)
+                await rh.forward_approval_request(enriched)
+        else:
+            for ws in list(active_ws):
+                with contextlib.suppress(Exception):
+                    await ws.send_json(frame)
 
     manager = (
         approval_manager
         if approval_manager is not None
-        else ApprovalManager(prompt_callback=_broadcast_approval)
+        else ApprovalManager(default_timeout=120.0, prompt_callback=_broadcast_approval)
     )
     if agent is not None:
         resolved_agent = agent

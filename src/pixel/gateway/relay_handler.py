@@ -99,8 +99,12 @@ class RelayJobHandler:
         with self._lock:
             self._conn.close()
 
-    def session_for_device(self, device_id: str) -> str:
-        """Deterministic ADK `session_id` mapping for a paired phone device."""
+    def session_for_device(self, device_id: str, job_id: str = "") -> str:
+        """Return ADK `session_id` for a paired phone device (per-thread if encoded)."""
+        if "__" in job_id:
+            thread_part = job_id.split("__", 1)[0].strip()
+            if thread_part:
+                return f"relay-{device_id}-{thread_part}"
         return f"relay-{device_id}"
 
     def is_job_seen(self, job_id: str) -> bool:
@@ -146,7 +150,9 @@ class RelayJobHandler:
         decision = str(payload.get("decision") or payload.get("response") or "deny")
         if not request_id:
             return False
-        return self.approval_manager.submit_response(request_id, decision)
+        ok = self.approval_manager.submit_response(request_id, decision)
+        print(f"[relay] approval_response {request_id} -> {decision} (ok={ok})")
+        return ok
 
     async def handle_job(self, job: dict[str, Any]) -> bool:
         """Execute `job` idempotently; return `False` if already processed."""
@@ -156,7 +162,7 @@ class RelayJobHandler:
             return False
 
         device_id = str(job.get("device_id", "phone"))
-        session_id = self.session_for_device(device_id)
+        session_id = self.session_for_device(device_id, job_id)
         self._record_job(job_id, device_id, session_id, "running")
         self._active_job_id = job_id
         print(f"[relay] job {job_id} started")

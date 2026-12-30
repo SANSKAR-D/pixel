@@ -86,7 +86,7 @@ function drawNockedArrow(
   ctx.stroke();
 
   // Fletching feathers (vibrant orange-red)
-  ctx.fillStyle = "#F26A1B";
+  ctx.fillStyle = "#9ef09a";
   for (const side of [-1, 1]) {
     ctx.beginPath();
     ctx.moveTo(tailX + ux * 16, tailY + uy * 16);
@@ -97,7 +97,7 @@ function drawNockedArrow(
   }
 
   // Broadhead tip
-  ctx.fillStyle = "#E4E4E2";
+  ctx.fillStyle = "#ececef";
   ctx.beginPath();
   ctx.moveTo(tipX + ux * 10, tipY + uy * 10);
   ctx.lineTo(tipX + nx * 4, tipY + ny * 4);
@@ -275,9 +275,12 @@ export function ArcheryGame({ onBack }: { onBack: () => void }) {
         ] as const) {
           for (const side of [-1, 1]) {
             const mx = TARGET_X + side * spread;
-            ctx.fillStyle = "#F26A1B";
+            ctx.fillStyle = "#111113";
             ctx.fillRect(mx - 15, yPos - 10, 30, 18);
-            ctx.fillStyle = "#FFFFFF";
+            ctx.strokeStyle = "#9ef09a";
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(mx - 15, yPos - 10, 30, 18);
+            ctx.fillStyle = "#ececef";
             ctx.font = "bold 11px sans-serif";
             ctx.textAlign = "center";
             ctx.fillText(label, mx, yPos + 3);
@@ -328,7 +331,7 @@ export function ArcheryGame({ onBack }: { onBack: () => void }) {
 
         // Stuck arrows (straight-on fletching fins + nock centered on impact point)
         for (const s of cur.stuck) {
-          const finColor = s.owner === "you" ? "#F26A1B" : "#F5B742";
+          const finColor = s.owner === "you" ? "#9ef09a" : "#7dd3fc";
           ctx.strokeStyle = finColor;
           ctx.lineWidth = 2;
           for (const a of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) {
@@ -362,7 +365,7 @@ export function ArcheryGame({ onBack }: { onBack: () => void }) {
           ctx.moveTo(tailX, tailY);
           ctx.lineTo(curX, curY);
           ctx.stroke();
-          ctx.fillStyle = arr.owner === "you" ? "#F26A1B" : "#F5B742";
+          ctx.fillStyle = arr.owner === "you" ? "#9ef09a" : "#7dd3fc";
           ctx.beginPath();
           ctx.arc(tailX, tailY, 4 * tailScale + 1, 0, Math.PI * 2);
           ctx.fill();
@@ -383,7 +386,7 @@ export function ArcheryGame({ onBack }: { onBack: () => void }) {
         const aimY = aimRef.current.y + swayY;
 
         if (aimRef.current.active) {
-          ctx.strokeStyle = "#F26A1B";
+          ctx.strokeStyle = "#9ef09a";
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.arc(aimX, aimY, 14, 0, Math.PI * 2);
@@ -406,7 +409,7 @@ export function ArcheryGame({ onBack }: { onBack: () => void }) {
         ctx.beginPath();
         ctx.arc(0, 18, 68, -2.55, -0.59);
         ctx.stroke();
-        ctx.strokeStyle = "#F26A1B";
+        ctx.strokeStyle = "#9ef09a";
         ctx.lineWidth = 4.5;
         ctx.beginPath();
         ctx.arc(0, 18, 68, -1.9, -1.24);

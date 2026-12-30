@@ -29,20 +29,20 @@ Pixel is a voice-first, multi-agent personal assistant whose core runs locally o
 
 ## Capabilities and Constraints
 
-- **Stack:** Python 3.11+ (`google-adk`, `google-genai`, FastAPI, SQLite/Neon Postgres), React 19 + TypeScript + Vite (`shiki`), Electron 33.
+- **Stack:** Python 3.11+ (`google-adk`, `google-genai`, FastAPI, SQLite/Neon Postgres), React 19 + TypeScript + Vite + Tailwind CSS v4 (`shiki`, `lucide-react`, Kokonut UI `ai-loading` / `ai-text-loading` / `ai-tool-approval` / `ai-diff-review`), Electron 33.
 - **Trust & safety:** Core binds `127.0.0.1` only; T2 actions (`run_shell`, `code_task_apply`, etc.) require explicit approval; filesystem access restricted to configured `allowed_roots`.
 - **Browser Web Crypto constraint:** E2EE (`crypto.subtle`) requires HTTPS or `localhost` — plain LAN `http://` requires leaving `RELAY_E2E_KEY` unset.
 
 ## Brand Commitments
 
-- **Wordmark:** Crisp `19×5` pixel-grid `PIXEL` SVG wordmark (`shapeRendering="crispEdges"`).
+- **Wordmark:** Crisp `19×5` pixel-grid `PIXEL` SVG wordmark (`shapeRendering="crispEdges"`) and `3×5` pixel `P` app icon.
 - **Binding color palette:**
-  - Canvas / Chat background: Soft Light Gray `#E4E4E2`
-  - Header / Sidebar / Overlay Notch: Charcoal Black `#141414` with Crisp White `#FFFFFF` text/logo
-  - Primary CTA / User Bubble / Send: Retro Orange `#F26A1B`
-  - Status / Typing / Hover / Accent: Warm Amber Yellow `#F5B742`
-  - Borders / Muted dividers: Muted Gray `#A8A8A6`
-  - Danger / Offline / Stop / Error: Signal Red-Orange `#D93B1F`
+  - Frame / Sidebar / Right Rail / Titlebar: Deep Obsidian `#111113`
+  - Elevated Chat Canvas: Dark Slate `#17171a` with subtle `rgba(255, 255, 255, 0.06)` border
+  - Composer / Cards: Surface `#1f1f23` and Raised `#232327`
+  - Primary Accent / New Chat / Send / Active Indicator: Mint Green `#9ef09a` with `#111113` ink
+  - Text: Primary `#ececef`, Muted `#8e8e93`
+  - Danger / Offline / Stop / Error: Signal Coral `#f87171`
 
 ## Evidence on Hand
 

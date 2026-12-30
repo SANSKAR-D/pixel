@@ -112,7 +112,8 @@ class HitlApprovalTests(unittest.TestCase):
             self.assertIsNotNone(match)
             body = client.get(match.group(1).lstrip(".")).text
         self.assertIn("approval_response", body)
-        self.assertIn("Send edit:", body)
+        self.assertIn("Deny", body)
+        self.assertIn("Allow", body)
 
         with client.websocket_connect("/ws/session") as ws:
             ws.send_json({"type": "approval_response", "request_id": "missing", "reply": "approve"})

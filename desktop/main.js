@@ -30,14 +30,22 @@ function resolveUiTarget({
 
 function createMainWindowOptions({
   preloadPath = path.join(__dirname, "preload.js"),
+  iconPath = path.join(__dirname, "icon.png"),
 } = {}) {
-  return {
+  const opts = {
     width: 1100,
     height: 760,
     minWidth: 420,
     minHeight: 560,
     title: "Pixel",
-    backgroundColor: "#E4E4E2",
+    backgroundColor: "#111113",
+    autoHideMenuBar: true,
+    titleBarStyle: "hidden",
+    titleBarOverlay: {
+      color: "#111113",
+      symbolColor: "#ececef",
+      height: 34,
+    },
     webPreferences: {
       preload: preloadPath,
       contextIsolation: true,
@@ -45,6 +53,10 @@ function createMainWindowOptions({
       sandbox: true,
     },
   };
+  if (fs.existsSync(iconPath)) {
+    opts.icon = iconPath;
+  }
+  return opts;
 }
 
 function formatApprovalBody(toolName, args = {}) {
@@ -124,7 +136,9 @@ function startApp() {
   }
 
   function createWindow() {
+    Menu.setApplicationMenu(null);
     mainWindow = new BrowserWindow(createMainWindowOptions());
+    mainWindow.setMenuBarVisibility(false);
     const ui = resolveUiTarget({ gatewayUrl });
     if (ui.type === "url") {
       mainWindow.loadURL(ui.target);
@@ -137,7 +151,11 @@ function startApp() {
   }
 
   function setupTray() {
-    tray = new Tray(nativeImage.createEmpty());
+    const iconPath = path.join(__dirname, "icon.png");
+    const trayIcon = fs.existsSync(iconPath)
+      ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 })
+      : nativeImage.createEmpty();
+    tray = new Tray(trayIcon);
     tray.setToolTip("Pixel Assistant");
     const loginItem = app.getLoginItemSettings ? app.getLoginItemSettings() : { openAtLogin: false };
     const menu = Menu.buildFromTemplate([
