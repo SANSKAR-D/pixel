@@ -1,0 +1,45 @@
+{
+  "dataset": "evals\\datasets\\phase9_decisions.jsonl",
+  "train_count": 177,
+  "test_count": 56,
+  "local": {
+    "count": 16,
+    "accuracy": {
+      "route": 0.75,
+      "risk": 0.5625,
+      "command_vs_chatter": 0.75
+    },
+    "exact_match": 0.5,
+    "mean_accuracy": 0.6875,
+    "latency_p50_ms": 0.117,
+    "latency_p95_ms": 0.216,
+    "train_ms": 132.37,
+    "cost_per_1k_usd": 0.0
+  },
+  "gemini": {
+    "count": 16,
+    "accuracy": {
+      "route": 0.9375,
+      "risk": 0.8125,
+      "command_vs_chatter": 0.9375
+    },
+    "exact_match": 0.75,
+    "mean_accuracy": 0.8958,
+    "latency_p50_ms": 535.881,
+    "latency_p95_ms": 748.546,
+    "model": "gemini-3.1-flash-lite",
+    "errors": 1,
+    "input_tokens": 2244,
+    "output_tokens": 553,
+    "cost_per_1k_usd": 0.0209
+  },
+  "decision": {
+    "adopt_local": false,
+    "accuracy_delta": -0.2083,
+    "speedup_p50_x": 4580.2,
+    "within_3pct": false,
+    "faster_3x": true,
+    "cheaper_10x": true,
+    "reason": "Below Gate 9 accuracy rule (delta=-20.8 pts, need >= -3.0 pts)."
+  }
+}

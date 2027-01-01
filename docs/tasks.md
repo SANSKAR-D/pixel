@@ -149,15 +149,15 @@ Legend: `[ ]` todo · `[x]` done · **(E)** = eval/benchmark task · size S ≤2
 
 
 ## Phase 9 — Local decision model
-- [ ] P9-01 (M) Export traces; label 200–300 decisions (route, risk, command-vs-chatter)
-- [ ] P9-02 (M) Embeddings + LR/MLP baseline
-- [ ] P9-03 (M) Gemini Flash prompt baseline on same set
-- [ ] P9-04 (M) Compare accuracy / p50-p95 latency / cost; report
-- [ ] P9-05 (S) Decide hybrid threshold or drop (ADR)
-- [ ] **Gate 9:** decision documented with data
+- [x] P9-01 (M) Export traces; label 200–300 decisions (route, risk, command-vs-chatter)
+- [x] P9-02 (M) Embeddings + LR/MLP baseline
+- [x] P9-03 (M) Gemini Flash prompt baseline on same set
+- [x] P9-04 (M) Compare accuracy / p50-p95 latency / cost; report
+- [x] P9-05 (S) Decide hybrid threshold or drop (ADR)
+- [x] **Gate 9:** decision documented with data
 
 ## Phase 10 — Hardening & release
-- [ ] P10-01 (M) README, setup guide, config templates
+- [x] P10-01 (M) README, setup guide, config templates
 - [ ] P10-02 (M) Backup/restore of `~/.pixel`
 - [ ] P10-03 (M) Security checklist pass (secrets, bind address, sandbox)
 - [ ] P10-04 (L) 7-day soak test; review traces/crashes

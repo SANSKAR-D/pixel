@@ -1,0 +1,126 @@
+# Pixel configuration template.
+# Copy values you want to override into your local config (never store API keys here).
+# Secrets belong in `.env` (see `.env.example`).
+
+app:
+  name: pixel
+  host: 127.0.0.1  # Keep loopback-only; remote access goes through the relay.
+
+agent:
+  name: root_agent
+  model: gemini-3.1-flash-lite
+
+telemetry:
+  traces_dir: traces
+
+paths:
+  allowed_roots:
+    - "."          # Restrict filesystem tools to these directories.
+  skills_dirs:
+    - "skills"
+
+memory:
+  dir: "~/.pixel/memory"
+  embedder: "ollama"
+  embedding_model: "nomic-embed-text"
+  ollama_url: "http://127.0.0.1:11434"
+
+voice:
+  sample_rate: 16000
+  channels: 1
+  frame_ms: 32
+  input_device: null
+  output_device: null
+  vad_threshold: 0.5
+  min_speech_ms: 150
+  silence_ms: 600
+  max_utterance_ms: 30000
+  wakeword_model: "models/wakeword/Pixel.onnx"
+  wakeword_threshold: 0.15
+  wakeword_cooldown_ms: 1500
+  stt_model: "small"
+  stt_device: "cuda"
+  stt_compute_type: "int8"
+  tts_mode: brief
+  anc_enabled: true
+  anc_backend: "spectral"
+  aec_enabled: true
+  aec_taps: 128
+  aec_mu: 0.5
+  speaker_embedding_path: "~/.pixel/speaker/owner.npy"
+  speaker_model_path: null
+  speaker_verify_threshold: 0.65
+  barge_in_enabled: true
+  barge_in_min_speech_ms: 150
+  hangover_ms: 1200
+  stop_keywords:
+    - "done"
+  gemini_live_enabled: false
+  gemini_live_model: "gemini-2.5-flash-native-audio-preview-12-2025"
+
+relay:
+  enabled: false
+  url: ""
+  device_id: ""
+  device_key: ""   # Prefer RELAY_DEVICE_KEY in .env
+  heartbeat_interval_seconds: 5.0
+  reconnect_base_seconds: 1.0
+  reconnect_max_seconds: 30.0
+  state_db_path: "~/.pixel/relay_state.db"
+  e2e_key: ""      # Prefer RELAY_E2E_KEY in .env (HTTPS / localhost required for Web Crypto)
+
+policy:
+  tiers:
+    # T0: read-only / safe
+    code_task_status: T0
+    code_task_diff: T0
+    fs_read: T0
+    fs_search: T0
+    mem_search: T0
+    skill_list: T0
+    skill_load: T0
+    research_agent: T0
+    device_agent: T0
+    games_agent: T0
+    game_start: T0
+    game_state: T0
+    game_legal_moves: T0
+    inbox_list: T0
+    inbox_describe: T0
+    # T1: reversible writes / isolated task control
+    code_task_start: T1
+    code_task_send: T1
+    code_task_revert: T1
+    code_task_cancel: T1
+    game_step: T1
+    game_play_turn: T1
+    mem_add: T1
+    mem_edit: T1
+    mem_delete: T1
+    memory_agent: T1
+    coder_agent: T1
+    # T2: destructive / external (always requires human approval)
+    code_task_apply: T2
+    fs_patch: T2
+    shell_exec: T2
+    fs_delete: T2
+    git_push: T2
+    browser_click: T2
+    browser_type: T2
+    browser_fill_form: T2
+    browser_press_key: T2
+    browser_select_option: T2
+
+mcp:
+  tavily:
+    transport: streamable_http
+    url: https://mcp.tavily.com/mcp/
+    headers:
+      Authorization: "Bearer ${TAVILY_API_KEY}"
+  playwright:
+    transport: stdio
+    command: playwright-mcp
+    args: ["--browser=msedge", "--user-data-dir=~/.pixel/playwright-profile"]
+    timeout: 30.0
+    max_calls_per_turn: 12
+    max_cost_usd: 0.0

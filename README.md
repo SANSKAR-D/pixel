@@ -2,7 +2,7 @@
 
 A voice-first, multi-agent personal assistant that runs on your laptop (host) and your phone (client).
 
-> **Status:** Phases 0–6 complete (**Gate 6** passed); ready for Phase 7 (Extra tools).
+> **Status:** Phases 0–9 complete (**Gate 9** passed); in Phase 10 (Hardening & release).
 
 ## Overview
 
@@ -23,6 +23,7 @@ pixel/
   pyproject.toml           # Project metadata, dev tools (pytest, ruff), & dependencies (Python >=3.13, uv)
   config/
     default.yaml           # Default runtime configuration
+    example.yaml           # Annotated configuration template (no secrets)
   src/pixel/
     config.py              # Pydantic config loader (load_config, PixelConfig)
     gateway/               # FastAPI (127.0.0.1), WebSockets, outbound relay_client, relay_handler & e2ee
@@ -43,7 +44,29 @@ pixel/
   relay/                   # Relay server (app.py, auth.py, db.py, ratelimit.py, config.py) + Dockerfile, fly.toml, render.yaml
   evals/                   # Eval datasets, suites, and reports
   tests/                   # Automated tests
-  docs/                    # PRD, architecture, development plan, tasks, ADRs (001-005)
+  docs/                    # PRD, setup guide, architecture, development plan, tasks, ADRs (001-007)
+```
+
+## Quick Start
+
+See [docs/setup.md](docs/setup.md) for the full setup guide (core, Electron desktop, phone relay, Playwright MCP, and voice overlay).
+
+```bash
+uv sync
+cp .env.example .env                    # Add GEMINI_API_KEY (never commit .env)
+npm --prefix clients/web install && npm --prefix clients/web run build
+npm --prefix desktop install && npm --prefix desktop start
+```
+
+## Common Commands
+
+```bash
+npm --prefix desktop start              # Launch Electron desktop app + Python sidecar
+npm --prefix desktop run overlay        # Launch standalone voice overlay
+npm --prefix desktop test               # Electron unit tests
+npm --prefix clients/web run build      # Typecheck + build shared React UI
+uv run --offline --no-sync pytest -q    # Python unit tests
+uv run --offline --no-sync ruff check . # Lint
 ```
 
 ## Voice & Eval Commands (Phase 4–5)
@@ -57,6 +80,8 @@ uv run --offline --no-sync python -m evals.suites.voice_noise_wer       # Gate 5
 
 ## Documentation
 
+- [docs/setup.md](docs/setup.md) — Step-by-step setup guide (desktop, phone relay, voice overlay, Playwright MCP)
+- [docs/PRODUCT.md](docs/PRODUCT.md) — Product & design tokens
 - [documentation.md](documentation.md) — Architecture, design rules, stack, and phase roadmap
 - [docs/prd.md](docs/prd.md) — Product Requirements Document
 - [docs/architecture.md](docs/architecture.md) — System architecture and component design
